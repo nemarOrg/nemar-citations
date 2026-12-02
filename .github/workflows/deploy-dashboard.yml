@@ -16,6 +16,8 @@ on:
       - main
     paths:
       - "citations/json_opencite/**"
+      # Freshness state the nightly pipeline commits with its data; no page reads it.
+      - "!citations/json_opencite/.mention_state.json"
       - "datasets/**"
       - "dashboard_data/**"
       - "web/**"

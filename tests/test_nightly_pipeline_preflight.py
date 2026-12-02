@@ -316,30 +316,73 @@ def test_judge_anchors_invocations_use_the_canonical_flag():
 WORKFLOW = (
     Path(__file__).parent.parent / ".github" / "workflows" / "nightly-pipeline.yml"
 )
+PUBLISH_SCRIPT = Path(__file__).parent.parent / "scripts" / "publish_nightly.sh"
+
+
+def _step(text: str, name: str) -> str:
+    """The workflow step called `name`, up to the next step."""
+    start = text.index(f"- name: {name}")
+    end = text.find("\n      - name:", start + 1)
+    return text[start : end if end != -1 else len(text)]
 
 
 def test_workflow_takes_every_credential_from_secrets() -> None:
     """#283: the pipeline went dark when it depended on host logins. The
-    judge's login and the GitHub identity must both come from secrets, and the
-    GitHub identity must be an App token: a PR merged under the built-in
-    GITHUB_TOKEN never triggers deploy-dashboard.yml."""
+    judge's login and the publishing identity must both come from secrets."""
     text = WORKFLOW.read_text(encoding="utf-8")
-    assert "CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}" in text
-    assert "actions/create-github-app-token" in text
-    assert "GITHUB_TOKEN: ${{ steps.app-token.outputs.token }}" in text
-    assert "secrets.GITHUB_TOKEN" not in text
-    assert "run: scripts/nightly_pipeline.sh" in text
+    run = _step(text, "Run the pipeline")
+    assert "CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}" in run
+    assert "scripts/nightly_pipeline.sh" in run
 
 
-def test_workflow_saves_state_only_after_the_pipeline() -> None:
-    """Freshness state is restored before the run and saved after it, in a
-    step with no `if: always()`, so a failed run never marks datasets fresh
-    whose data it did not publish."""
+def test_workflow_publishes_with_a_fresh_app_token() -> None:
+    """An App token lasts one hour and the pipeline can run longer, so the
+    token is minted after the pipeline step, right before publishing. And it
+    must be the App token: a PR merged under the job's GITHUB_TOKEN never
+    triggers deploy-dashboard.yml."""
     text = WORKFLOW.read_text(encoding="utf-8")
-    restore = text.index("- name: Restore freshness state")
-    run = text.index("- name: Run the pipeline")
-    save = text.index("- name: Save freshness state")
-    assert restore < run < save
-    assert "always()" not in text[save:]
-    for name in ("fetch_state.json", "mention_state.json"):
-        assert text.count(name) >= 2, f"{name} is not both restored and saved"
+    run_at = text.index("- name: Run the pipeline")
+    mint_at = text.index("uses: actions/create-github-app-token")
+    publish = _step(text, "Publish the data PR")
+    assert run_at < mint_at < text.index("- name: Publish the data PR")
+    assert "GH_TOKEN: ${{ steps.app-token.outputs.token }}" in publish
+    assert "gh auth setup-git" in publish
+    assert "scripts/publish_nightly.sh" in publish
+    assert "persist-credentials: false" in text
+
+
+def test_freshness_state_is_tracked_and_published_with_the_data() -> None:
+    """The state commits with the data, so it reaches main only when the data
+    does. Ignoring it again would make every runner start cold."""
+    repo = Path(__file__).parent.parent
+    for name in (
+        "citations/.fetch_state.json",
+        "citations/json_opencite/.mention_state.json",
+    ):
+        ignored = subprocess.run(
+            ["git", "check-ignore", "-q", name],
+            cwd=repo,
+            check=False,  # exit 1 means "not ignored", which is the pass case
+            timeout=10,
+        )
+        assert ignored.returncode == 1, f"{name} is gitignored"
+    assert "git add citations/" in PUBLISH_SCRIPT.read_text(encoding="utf-8")
+
+
+def test_publish_detects_new_files_not_just_modified_ones() -> None:
+    """`git diff --quiet` ignores untracked files, so a night that only added
+    a dataset would publish nothing."""
+    text = PUBLISH_SCRIPT.read_text(encoding="utf-8")
+    assert "git status --porcelain --" in text
+    assert "git diff --quiet" not in text
+
+
+def test_publish_script_bash_syntax_clean() -> None:
+    result = subprocess.run(
+        ["bash", "-n", str(PUBLISH_SCRIPT)],
+        capture_output=True,
+        text=True,
+        check=False,  # the test asserts on returncode itself
+        timeout=10,
+    )
+    assert result.returncode == 0, f"bash -n failed: {result.stderr}"
