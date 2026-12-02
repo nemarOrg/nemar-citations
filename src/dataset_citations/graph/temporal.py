@@ -77,7 +77,7 @@ def analyze_citation_timeline(
         "high_confidence_yearly": defaultdict(int),
     }
 
-    json_files = list(citations_dir.glob("*.json"))
+    json_files = list(citations_dir.glob("*_citations.json"))
     logger.info(f"Processing {len(json_files)} citation files...")
 
     for json_file in json_files:
@@ -207,7 +207,7 @@ def create_citation_year_relationships(
     """
     relationships = []
 
-    json_files = list(citations_dir.glob("*.json"))
+    json_files = list(citations_dir.glob("*_citations.json"))
 
     for json_file in json_files:
         dataset_id = json_file.stem.replace("_citations", "")
