@@ -1,12 +1,14 @@
 #!/usr/bin/env bash
 # Nightly citations pipeline: discover datasets, judge anchors, fetch and gate
-# citations, score, embed, analyze, then commit the results to an
-# auto-update/<UTC timestamp> branch and open a PR that auto-merges on green CI.
+# citations, score, embed and analyze, leaving the results in the working tree.
+# scripts/publish_nightly.sh then commits them and opens the PR; it is a
+# separate step so it gets a fresh App token (an App token lasts one hour, and
+# this script can run longer).
 #
 # Runs from .github/workflows/nightly-pipeline.yml (#283), which checks out a
-# fresh main, restores the freshness state from the `pipeline-state` branch,
-# and provides every credential through the environment:
-#   GITHUB_TOKEN             - nemar-bot App token: GitHub reads, git push, gh
+# fresh main and provides every credential through the environment:
+#   GITHUB_TOKEN             - read-only GitHub access (the job's own token,
+#                              which lasts the whole job)
 #   CLAUDE_CODE_OAUTH_TOKEN  - the anchor judge's `claude -p` login
 #   OPENALEX_API_KEY, SEMANTIC_SCHOLAR_API_KEY, PUBMED_API_KEY (optional)
 # Nothing here depends on a host login, a keyring, or a GPU. It replaced the
@@ -29,12 +31,11 @@ echo "=== nightly $TS start (host=$(hostname), device=$DEVICE) ==="
 cd "$REPO_DIR"
 
 # Without a token, retrieve-metadata falls back to the unauthenticated public
-# API (60 req/hr) and stalls after a handful of repos; git push and gh fail.
+# API (60 req/hr) and stalls after a handful of repos.
 if [ -z "${GITHUB_TOKEN:-}" ]; then
   echo "ERROR: GITHUB_TOKEN is empty; aborting" >&2
   exit 2
 fi
-export GH_TOKEN="$GITHUB_TOKEN"
 
 echo "main at $(git rev-parse --short HEAD)"
 
@@ -59,7 +60,7 @@ uv run dataset-citations-discover \
 # adds a `--max-age-days` flag mirroring `update.py` so the freshness window
 # is configurable without an explicit wipe.
 echo "--- retrieve-metadata ---"
-# Guard: the cron uses `set -uo pipefail` (no -e), so a non-zero exit from
+# Guard: the script uses `set -uo pipefail` (no -e), so a non-zero exit from
 # any step would otherwise let the script continue. Adding the same guard
 # pattern that the downstream steps already use so a GitHub rate-limit or
 # transient PyGithub failure aborts cleanly instead of feeding the next
@@ -176,7 +177,7 @@ uv run dataset-citations-prune-mirrored \
 #     API key, so ~1,000 requests). A full pass over the corpus is ~1,979
 #     requests (~2.6 per dataset, so it scales with the corpus), i.e. ~2
 #     days of budget, and an exhausted budget makes opencite
-#     sleep on a 24h Retry-After while still holding this script's flock. The
+#     sleep on a 24h Retry-After until the job's timeout kills the run. The
 #     7-day rolling window refreshes ~1/7 of the corpus per night (~280
 #     requests) and --max-datasets caps the cold-start pass so the first few
 #     nights stagger instead of blowing the budget.
@@ -233,7 +234,7 @@ uv run dataset-citations-score-confidence \
 #     behavior change. Outputs land under `embeddings/`, ready for the
 #     UMAP step phase 3 (#99) wires in right after this block.
 #
-#     Guard with `|| { exit 2; }` because the cron uses `set -uo pipefail`
+#     Guard with `|| { exit 2; }` because the script uses `set -uo pipefail`
 #     (no -e); a non-zero exit otherwise would not halt the script and we
 #     would publish a citation update without refreshed embeddings.
 echo "--- generate-embeddings ($DEVICE) ---"
@@ -253,7 +254,7 @@ uv run dataset-citations-generate-embeddings \
 #     similarity exports directly into `dashboard_data/`. The dashboard
 #     aggregator (`dashboard/data/aggregator.py::_load_citation_similarities`)
 #     globs `*similarities*.csv` at the top level of `dashboard_data/`, so
-#     the CSVs MUST land flat there — NOT under a `citation_similarities/`
+#     the CSVs MUST land flat there, NOT under a `citation_similarities/`
 #     subdir, which would render the panel empty.
 #
 #     UMAP itself is CPU-bound and cheap. The
@@ -287,7 +288,7 @@ uv run dataset-citations-export-modalities ||
 
 # 6. Theme / network / temporal analyses. Epic #96 phase 5 removed these
 #    invocations from `.github/workflows/deploy-dashboard.yml` on the
-#    expectation that the cron produces them; the initial epic ship only
+#    expectation that this pipeline produces them; the initial epic ship only
 #    wired generate-embeddings + analyze-umap and missed these three. They
 #    are CPU-only and cheap; running here keeps "this pipeline is the sole
 #    producer" true so the CI verify step at deploy time finds
@@ -320,106 +321,4 @@ uv run python -m dataset_citations.analysis.generate_temporal \
   exit 2
 }
 
-# Bail cleanly if no tracked data changed (typical when nothing is stale).
-# `dashboard_data/` and `embeddings/` are included because deploy-dashboard.yml
-# verifies their presence on a fresh CI checkout (epic #96 / #101 / #103). The
-# previous-pipeline gitignore patterns that excluded the analysis subdirs were
-# removed in the same epic so the cron can actually commit them.
-if git diff --quiet citations/ datasets/ embeddings/ dashboard_data/; then
-  echo "no tracked data changes, nothing to commit"
-  exit 0
-fi
-
-# Commit + push to a timestamped branch; open a PR that auto-merges on green CI
-# (see below), which fires the deploy.
-BRANCH="auto-update/$TS"
-git checkout -b "$BRANCH"
-git add citations/ datasets/ embeddings/ dashboard_data/
-DIFFSTAT="$(git diff --cached --stat | tail -5)"
-git commit -m "data: nightly pipeline ($TS)
-
-Scored and embedded on $DEVICE. Pipeline:
-  catalog discover -> metadata -> judge-anchors -> opencite fetch
-  -> gate-anchors -> prune-mirrored -> find-mentions -> dedupe -> score-confidence
-  -> generate-embeddings
-
-$(echo "$DIFFSTAT")"
-
-if ! git push -u --quiet origin "$BRANCH"; then
-  echo "ERROR: git push of $BRANCH failed; no PR opened" >&2
-  exit 2
-fi
-
-if ! PR_URL=$(gh pr create --base main --head "$BRANCH" \
-  --title "Nightly pipeline: $TS" \
-  --body "Auto-generated by the nightly pipeline workflow${GITHUB_RUN_ID:+ (run $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID)}.
-
-Diffstat:
-
-\`\`\`
-$DIFFSTAT
-\`\`\`
-
-Auto-merging on green CI. Cloudflare deploy fires via deploy-dashboard.yml's push trigger.") \
-  || [[ ! "${PR_URL##*/}" =~ ^[0-9]+$ ]]; then
-  echo "ERROR: gh pr create failed for $BRANCH (output: ${PR_URL:-none})" >&2
-  exit 2
-fi
-PR_NUMBER="${PR_URL##*/}"
-echo "PR: $PR_URL"
-
-# Publishing problems past this point leave tonight's PR open, so they are
-# reported and the run exits 2 at the end rather than stopping here.
-PUBLISH_OK=1
-
-# Auto-merge once CI is green. Data PRs have no human-reviewable
-# content; CI is the only gate. --merge preserves commit history
-# (no squash), --delete-branch keeps the remote tidy.
-if gh pr merge --auto --merge --delete-branch "$PR_URL"; then
-  echo "auto-merge enabled on $PR_URL"
-else
-  echo "ERROR: could not enable auto-merge on $PR_URL; merge it by hand" >&2
-  PUBLISH_OK=0
-fi
-
-# Every nightly run starts from a fresh checkout of main, so tonight's PR
-# carries the full state of a run from main and supersedes any older nightly
-# PR still open (its CI failed, it now conflicts, or its auto-merge never
-# took). Close those so a stale one cannot merge later on top of newer data.
-
-# Print the numbers of the open nightly PRs opened before PR number $1,
-# reading "<number> <head branch>" lines on stdin. Only branches in the
-# cron's own auto-update/<UTC timestamp> form qualify, so a hand-named branch
-# is never closed. The `|| [[ -n ... ]]` keeps a last line that has no
-# trailing newline.
-superseded_nightly_prs() {
-  local num head
-  local nightly='^auto-update/[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}-[0-9]{2}-[0-9]{2}Z$'
-  while read -r num head || [[ -n "$num" ]]; do
-    if [[ "$num" =~ ^[0-9]+$ && "$head" =~ $nightly ]] && (( num < $1 )); then
-      echo "$num"
-    fi
-  done
-}
-
-if OPEN_PRS=$(gh pr list --state open --base main --limit 100 \
-    --json number,headRefName --jq '.[] | "\(.number) \(.headRefName)"'); then
-  for OLD_PR in $(superseded_nightly_prs "$PR_NUMBER" <<< "$OPEN_PRS"); do
-    if gh pr close "$OLD_PR" --delete-branch \
-        --comment "Superseded by $PR_URL, which carries the full state of a nightly run from main."; then
-      echo "closed superseded nightly PR #$OLD_PR"
-    else
-      echo "ERROR: could not close superseded nightly PR #$OLD_PR" >&2
-      PUBLISH_OK=0
-    fi
-  done
-else
-  echo "ERROR: could not list open PRs; superseded nightly PRs left open" >&2
-  PUBLISH_OK=0
-fi
-
-if [[ "$PUBLISH_OK" != 1 ]]; then
-  echo "=== nightly $TS published $PR_URL with errors (see above) ===" >&2
-  exit 2
-fi
-echo "=== nightly $TS done ==="
+echo "=== nightly $TS pipeline done; publish with scripts/publish_nightly.sh ==="

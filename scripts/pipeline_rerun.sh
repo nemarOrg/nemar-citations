@@ -5,7 +5,7 @@
 # iterate on a single stage.
 #
 # Usage:
-#   scripts/pipeline_rerun.sh                   # full pipeline (no lock, no PR)
+#   scripts/pipeline_rerun.sh                   # full pipeline (no PR)
 #   scripts/pipeline_rerun.sh --judge-only      # just step 3a (anchor adjudication)
 #   scripts/pipeline_rerun.sh --update-only     # just step 3b (opencite fetch + anchor gate)
 #   scripts/pipeline_rerun.sh --score-only      # just step 4 (scoring)
@@ -23,7 +23,7 @@
 set -uo pipefail
 
 REPO_DIR="${REPO_DIR:-$PWD}"
-DATASETS_LIST="${DATASETS_LIST:-/tmp/pipeline_rerun_discovered.txt}"
+DATASETS_LIST="${DATASETS_LIST:-$(mktemp "${TMPDIR:-/tmp}/pipeline_rerun.XXXXXX")}"
 # auto: cuda, else mps, else cpu. Set PIPELINE_DEVICE to force one.
 DEVICE="${PIPELINE_DEVICE:-auto}"
 
@@ -51,7 +51,7 @@ done
 
 cd "$REPO_DIR"
 
-# Mirror the cron's GitHub auth path: pull the token from `gh` so the
+# For an operator shell: pull the token from `gh` so the
 # downstream CLIs hit the authenticated GitHub API (5000 req/hr) instead
 # of falling back to the unauthenticated public API (60 req/hr). An
 # operator running this in a fresh login shell where gh is configured
@@ -174,7 +174,7 @@ umap_analysis() {
 # Step 6: theme / network / temporal analyses -> dashboard_data/{themes,network,
 # temporal}/. PR #108 added these to the cron but not here, so manual recovery
 # could not satisfy deploy-dashboard.yml's verify (it hard-requires the three
-# dirs be non-empty). Mirror the cron exactly: same CLIs, mkdir, and explicit
+# dirs be non-empty). Mirror the nightly pipeline exactly: same CLIs, mkdir, and explicit
 # `|| exit 2` guard (the helper runs under `set -uo pipefail`, no -e).
 themes_analysis() {
   mkdir -p dashboard_data/themes

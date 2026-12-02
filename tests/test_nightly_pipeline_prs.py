@@ -13,7 +13,7 @@ import re
 import subprocess
 from pathlib import Path
 
-CRON_SCRIPT = Path(__file__).parent.parent / "scripts" / "nightly_pipeline.sh"
+CRON_SCRIPT = Path(__file__).parent.parent / "scripts" / "publish_nightly.sh"
 TONIGHT = 250  # tonight's PR number
 
 
@@ -22,7 +22,7 @@ def _function() -> str:
     match = re.search(
         r"^superseded_nightly_prs\(\) \{\n.*?^\}\n", text, re.MULTILINE | re.DOTALL
     )
-    assert match, "superseded_nightly_prs missing from nightly_pipeline.sh"
+    assert match, "superseded_nightly_prs missing from publish_nightly.sh"
     return match.group(0)
 
 
