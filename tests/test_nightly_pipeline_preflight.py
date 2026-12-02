@@ -1,4 +1,4 @@
-"""Static and syntax checks on the hallu cron and rerun scripts.
+"""Static and syntax checks on the nightly pipeline and rerun scripts.
 
 Phase 4 (#88) wired `dataset-citations-judge-anchors` into the nightly
 pipeline. Since #241 the judge is Claude Sonnet 5.5 through the `claude` CLI,
@@ -8,8 +8,8 @@ judge model, abort with exit 2 when the judge step fails, and never reference
 the retired Ollama preflight again: that probe passed while every judgment
 failed, which is how the September 2026 inflation happened.
 
-The syntax checks run the real `bash -n`. The cron script itself cannot run in
-a test (it resets a checkout under $HOME and takes a lock), so its failure
+The syntax checks run the real `bash -n`. The pipeline script itself cannot run
+in a test (every step calls live services, and it pushes and opens a PR), so its failure
 guards are checked structurally; the rerun helper runs for real against a
 stand-in `uv` on PATH that fails a chosen step.
 """
@@ -19,8 +19,8 @@ from __future__ import annotations
 import subprocess
 from pathlib import Path
 
-CRON_SCRIPT = Path(__file__).parent.parent / "scripts" / "hallu_cron_pipeline.sh"
-RERUN_SCRIPT = Path(__file__).parent.parent / "scripts" / "hallu_rerun.sh"
+CRON_SCRIPT = Path(__file__).parent.parent / "scripts" / "nightly_pipeline.sh"
+RERUN_SCRIPT = Path(__file__).parent.parent / "scripts" / "pipeline_rerun.sh"
 
 
 def _command_block(text: str, command: str) -> str:
@@ -149,17 +149,19 @@ def test_rerun_script_supports_judge_only_flag() -> None:
 
 
 def test_cron_script_wires_generate_embeddings() -> None:
-    """Phase 2 of epic #96 (#98) runs embeddings on hallu after scoring.
+    """Phase 2 of epic #96 (#98) runs embeddings in the pipeline after scoring.
 
     Catches accidental removal of the embeddings step or its guard.
     """
     text = CRON_SCRIPT.read_text()
     assert "dataset-citations-generate-embeddings" in text, (
-        "generate-embeddings step missing from hallu_cron_pipeline.sh"
+        "generate-embeddings step missing from nightly_pipeline.sh"
     )
-    assert "--device cuda" in text, (
-        "embeddings step must target the RTX 4090 with --device cuda"
-    )
+    # The device is chosen at run time (#283): a hard-coded `cuda` fails on
+    # the CPU-only GitHub runner the pipeline now runs on.
+    assert "--device cuda" not in text, "the device must not be hard-coded"
+    assert '--device "$DEVICE"' in text
+    assert 'DEVICE="${PIPELINE_DEVICE:-auto}"' in text
     assert "--skip-existing" in text, (
         "embeddings step must pass --skip-existing for cron parity"
     )
@@ -187,7 +189,7 @@ def test_cron_script_invokes_analyze_umap() -> None:
     """
     text = CRON_SCRIPT.read_text()
     assert "dataset-citations-analyze-umap" in text, (
-        "analyze-umap step missing from hallu_cron_pipeline.sh"
+        "analyze-umap step missing from nightly_pipeline.sh"
     )
     # The flag-and-value pair must appear with `dashboard_data` as the
     # exact target — a `dashboard_data/citation_similarities/` subdir
@@ -218,7 +220,7 @@ def test_rerun_script_supports_umap_only_flag() -> None:
     assert "dataset-citations-analyze-umap" in text
     assert 'MODE="umap"' in text, "rerun helper must map --umap-only to umap mode"
     # Full-mode should call the UMAP step after score_confidence so we keep the
-    # cron + rerun stage ordering identical.
+    # pipeline + rerun stage ordering identical.
     full_block_start = text.index("  full)")
     full_block = text[full_block_start : full_block_start + 400]
     assert "score_confidence" in full_block
@@ -244,19 +246,19 @@ def test_cron_script_wires_analysis_stages() -> None:
     """Catch accidental removal of the themes/network/temporal stages."""
     text = CRON_SCRIPT.read_text()
     for module in _ANALYSIS_MODULES:
-        assert module in text, f"{module} missing from hallu_cron_pipeline.sh"
+        assert module in text, f"{module} missing from nightly_pipeline.sh"
 
 
 def test_rerun_full_mode_matches_cron_analysis_stages() -> None:
     """Every analysis stage in the cron must also be in the rerun helper.
 
-    Otherwise an operator recovering via scripts/hallu_rerun.sh produces an
+    Otherwise an operator recovering via scripts/pipeline_rerun.sh produces an
     incomplete dashboard_data/ tree and deploy-dashboard.yml's verify fails.
     """
     rerun = RERUN_SCRIPT.read_text()
     for module in _ANALYSIS_MODULES:
         assert module in rerun, (
-            f"{module} is in the cron but missing from hallu_rerun.sh; "
+            f"{module} is in the cron but missing from pipeline_rerun.sh; "
             "manual recovery would not satisfy deploy-dashboard.yml's verify"
         )
 
@@ -287,10 +289,10 @@ def test_rerun_full_mode_runs_analysis_after_umap() -> None:
     )
 
 
-def test_no_hallu_script_uses_the_retired_plural_flag():
+def test_no_pipeline_script_uses_the_retired_plural_flag():
     """Regression for #94.
 
-    The flag was harmonized to `--dataset-list-file` and `hallu_rerun.sh` was
+    The flag was harmonized to `--dataset-list-file` and `pipeline_rerun.sh` was
     missed on the first pass. That script is the manual recovery path, so a
     stale flag there fails exactly when someone is rescuing a broken night.
     """

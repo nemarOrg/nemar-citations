@@ -1,10 +1,10 @@
-"""The hallu cron closes the nightly PRs that tonight's PR supersedes.
+"""The nightly pipeline closes the nightly PRs that tonight's PR supersedes.
 
-Every nightly run starts from `git reset --hard origin/main`, so the newest
+Every nightly run starts from a fresh checkout of main, so the newest
 nightly PR carries the whole pipeline state; an older one left open (failed CI,
 or now conflicting) must not merge later on top of it. These tests run the
 script's own `superseded_nightly_prs` function, extracted from
-scripts/hallu_cron_pipeline.sh, in real bash on `gh pr list` style lines.
+scripts/nightly_pipeline.sh, in real bash on `gh pr list` style lines.
 """
 
 from __future__ import annotations
@@ -13,7 +13,7 @@ import re
 import subprocess
 from pathlib import Path
 
-CRON_SCRIPT = Path(__file__).parent.parent / "scripts" / "hallu_cron_pipeline.sh"
+CRON_SCRIPT = Path(__file__).parent.parent / "scripts" / "nightly_pipeline.sh"
 TONIGHT = 250  # tonight's PR number
 
 
@@ -22,7 +22,7 @@ def _function() -> str:
     match = re.search(
         r"^superseded_nightly_prs\(\) \{\n.*?^\}\n", text, re.MULTILINE | re.DOTALL
     )
-    assert match, "superseded_nightly_prs missing from hallu_cron_pipeline.sh"
+    assert match, "superseded_nightly_prs missing from nightly_pipeline.sh"
     return match.group(0)
 
 
@@ -87,4 +87,4 @@ def test_publish_errors_fail_the_run_after_cleanup() -> None:
     assert tail.count("PUBLISH_OK=0") == 3
     final_check = tail.index('if [[ "$PUBLISH_OK" != 1 ]]; then')
     assert tail.index("gh pr close") < final_check
-    assert tail.index("exit 2", final_check) < tail.index("hallu-cron $TS done")
+    assert tail.index("exit 2", final_check) < tail.index("nightly $TS done")
