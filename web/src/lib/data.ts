@@ -41,7 +41,7 @@ import { findRepoPath } from "./repo";
 
 const ALLOW_EMPTY = process.env.CITATIONS_ALLOW_EMPTY === "1";
 const EMPTY_HINT =
-  "Run the hallu pipeline (or check out a tree with citations/json_opencite/), " +
+  "Run the nightly pipeline (or check out a tree with citations/json_opencite/), " +
   "or set CITATIONS_ALLOW_EMPTY=1 to intentionally build an empty dashboard.";
 
 const HIGH_CONF = 0.4;

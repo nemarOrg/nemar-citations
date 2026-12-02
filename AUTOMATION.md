@@ -2,13 +2,13 @@
 
 ## Overview
 
-The pipeline runs nightly on **hallu** (the GPU host), not in GitHub Actions.
-`scripts/hallu_cron_pipeline.sh` is the single producer of citation data,
+The pipeline runs nightly in GitHub Actions,
+in `.github/workflows/nightly-pipeline.yml`, on GitHub's own runners (#283).
+`scripts/nightly_pipeline.sh` is the single producer of citation data,
 embeddings and analysis outputs.
-CI only consumes what that script commits.
 
 ```
-hallu cron (03:00 PDT, nightly)
+nightly-pipeline.yml (11:00 UTC, daily; also workflow_dispatch)
   -> discover -> retrieve-metadata -> judge-anchors -> update (opencite fetch)
   -> gate-anchors -> prune-mirrored -> find-mentions -> dedupe -> score-confidence
   -> generate-embeddings -> analyze-umap -> themes / network / temporal
@@ -20,52 +20,59 @@ hallu cron (03:00 PDT, nightly)
   -> builds the HTML and deploys to Cloudflare Pages
 ```
 
-The heavy steps live on hallu because its RTX 4090 runs the semantic scoring and
-embeddings roughly ten times faster than CPU torch in GitHub Actions (epic #96),
-and because hallu's own IP carries its own GitHub rate-limit budget.
+Until 2026-11 the same script ran from a cron on hallu, the GPU host.
+That depended on two personal logins on the machine, `claude` and `gh`,
+and both broke in November 2026:
+the `claude` session expired, then a fresh `gh auth login` moved the token into the system keyring, which cron cannot read.
+The dashboard stayed frozen at 2026-11-19 while every run failed.
+Credentials now come only from repository secrets.
 
-There is no `update_citations.yml` workflow;
-it was removed when hallu became the producer.
-The two workflows that remain are `test.yml` (lint, types, pytest) and
-`deploy-dashboard.yml` (build and deploy from already-produced inputs).
+A night only rescores and re-embeds what changed,
+so CPU torch is fast enough: about 1.5 hours against hallu's 17 minutes.
+To move the job onto a self-hosted runner (a GPU host, for example),
+set the repository variable `PIPELINE_RUNNER` to its label;
+the script picks `cuda`, `mps` or `cpu` at run time (`PIPELINE_DEVICE` overrides).
 
-## Host Setup
+## Setup
 
-The crontab entry on hallu:
+Repository secrets:
 
-```
-0 3 * * * PATH=/home/yahya/.local/bin:/usr/local/bin:/usr/bin:/bin \
-  /home/yahya/dataset_citations/scripts/hallu_cron_pipeline.sh \
-  > /home/yahya/dataset_citations/.logs/cron-stdout.log 2>&1
-```
-
-Requirements on the host:
-
-- A `gh auth login` session. The script reads `gh auth token` at run time rather
-  than storing a token on disk; an empty token aborts the run with exit 2.
-- The `claude` CLI, installed in `~/.local/bin` (on the crontab PATH) and
-  logged in as the pipeline user, for anchor adjudication. The judge is Claude
-  Sonnet 5.5 (`ANCHOR_JUDGE_MODEL`, default `claude-sonnet-5-5`). A judge or
-  prompt change re-judges every anchor once, on the order of a thousand calls;
+- `CLAUDE_CODE_OAUTH_TOKEN`: the anchor judge's login, made once with `claude setup-token`.
+  The judge is Claude Sonnet 5.5 (`ANCHOR_JUDGE_MODEL`, default `claude-sonnet-5-5`).
+  A judge or prompt change re-judges every anchor once, on the order of a thousand calls;
   steady-state nights judge only new, relabeled, or failed anchors.
-- **No HuggingFace credential.** Both sentence-transformer checkpoints are
-  public and cached locally, and `utils/model_loading.py` loads them with the
-  network disabled before it will consider the Hub. Do not set `HF_TOKEN` here
-  expecting it to help: an *expired* token is worse than none, because it turns
-  an anonymous-readable public repo into a hard 401. That is what took the
-  pipeline down on 2026-09-15 and 2026-09-16 (issue #217).
+- `NEMAR_APP_ID`, `NEMAR_APP_PRIVATE_KEY`: the nemar-bot GitHub App,
+  which reads GitHub, pushes the data branch and opens the PR.
+  It has to be an App token: a PR merged under the built-in `GITHUB_TOKEN` does not trigger other workflows,
+  so `deploy-dashboard.yml` would never run and the dashboard would go stale behind green runs.
+- Optional, to raise opencite's limits: `OPENALEX_API_KEY`, `SEMANTIC_SCHOLAR_API_KEY`, `PUBMED_API_KEY`.
+  `OPENCITE_DISABLED_SOURCES` turns a source off without a code change.
 
-Optional, to raise opencite's limits: `OPENALEX_API_KEY`,
-`SEMANTIC_SCHOLAR_API_KEY`, `PUBMED_API_KEY`.
-`OPENCITE_DISABLED_SOURCES` turns a source off without a code change.
+**No HuggingFace credential.** Both sentence-transformer checkpoints are public;
+the workflow caches the hub between runs,
+and `utils/model_loading.py` tries the cache with the network disabled before the Hub.
+Do not add `HF_TOKEN` expecting it to help: an *expired* token is worse than none,
+because it turns an anonymous-readable public repo into a hard 401.
+That took the pipeline down on 2026-09-15 and 2026-09-16 (issue #217).
+
+## Freshness State
+
+`update` and `find-mentions` record when they last checked each dataset,
+in `citations/.fetch_state.json` and `citations/json_opencite/.mention_state.json`.
+Both are gitignored, and a fresh runner has neither,
+so without them every run would refetch the whole catalog
+and spend about two days of the OpenAlex accession-search allowance.
+The workflow keeps them on the `pipeline-state` branch:
+it restores them before the run and saves them only after a successful one,
+so a failed run never marks datasets fresh whose data it did not publish.
+If the branch is missing, the run warns and starts cold.
 
 ## Safety Properties
 
-- **Lock.** `flock` on `.cron.lock`; a concurrent invocation logs a skip and
-  exits 0 rather than clobbering the run in progress.
-- **Disposable tree.** Each run starts with `git reset --hard origin/main`, so
-  the working tree is assumed disposable between runs. A run that aborts before
-  its commit loses its work entirely and starts over the next night.
+- **One run at a time.** The workflow's concurrency group queues a second run
+  instead of cancelling the first.
+- **Fresh tree.** Each run checks out a fresh `main`.
+  A run that aborts before its commit loses its work and starts over the next night.
 - **Guarded steps.** The script uses `set -uo pipefail` without `-e`, so every
   step carries an explicit `|| { exit 2; }`. Cleanup steps (`prune-mirrored`,
   `dedupe`, the export steps) warn instead, since they cannot corrupt anything
@@ -75,27 +82,22 @@ Optional, to raise opencite's limits: `OPENALEX_API_KEY`,
 
 ## Logs
 
-On hallu:
+Runs are at https://github.com/nemarOrg/nemar-citations/actions/workflows/nightly-pipeline.yml.
 
 ```bash
-ls -lt ~/dataset_citations/.logs/          # one cron-<timestamp>.log per run
-grep -n '^--- \|^ERROR\|FAILED' ~/dataset_citations/.logs/cron-<ts>.log
+gh run list --workflow=nightly-pipeline.yml
+gh run view <id> --log-failed
 ```
 
 Each step announces itself as `--- <step> ---`, so the first `ERROR` after the
 last such line identifies where a run died.
-
-**Byte-identical logs across nights mean the pipeline is wedged**, not idle: the
-hard reset makes a deterministic failure reproduce exactly, so the same work is
-redone and fails the same way every night. Compare sizes with `ls -l` before
-reading.
-
-CI runs are at https://github.com/nemarOrg/nemar-citations/actions.
+A deterministic failure reproduces exactly on every night,
+so the same step failing night after night means the pipeline is wedged, not flaky.
 
 ## Monitoring
 
 - Merged `auto-update/<timestamp>` PRs.
-  A gap longer than a day or two means the cron is aborting before its commit,
+  A gap longer than a day or two means the run is aborting before its commit,
   or its PRs are not merging (see Troubleshooting).
 - `dashboard.nemar.org/citations/` for the deployed result.
   Its `api/` manifests are `index.json`, which nemar-cli pulls daily, and `data-papers.json`, which nemar-cli pulls the same way (`data-papers-sync`, nemarOrg/nemar-citations#250, shipped in nemar-cli 0.10.11).
@@ -111,17 +113,16 @@ CI runs are at https://github.com/nemarOrg/nemar-citations/actions.
   every night, check whether their statuses are genuinely transient rather than
   permanent properties of their anchor DOIs (issue #217).
 - A model-loading failure in `score-confidence` should no longer be possible
-  from a credential problem; if one appears, confirm the checkpoints are still
-  in `~/.cache/huggingface/hub/`.
+  from a credential problem; if one appears, check the Hub is reachable from the
+  runner, or delete the `hf-hub-*` Actions cache so the next run downloads clean.
 
 **Judge unavailable.** `judge-anchors` runs one real judgment as its health
 check and exits 2 if the `claude` CLI is missing, logged out, or rejects the
-model. It also exits 2 when 10 judgments fail in a row, a sidecar cannot be
+model, which here usually means `CLAUDE_CODE_OAUTH_TOKEN` expired or was revoked. It also exits 2 when 10 judgments fail in a row, a sidecar cannot be
 written, or the judge, opencite, or the anchor source fails on more than 10%
 (`--max-failure-share`) of its fresh calls (anchors failing again as on their
-previous run do not count); the cron then stops before `update`, so yesterday's data stays live.
-Fix the login (`claude` on hallu) and wait for the next night, or run the
-script by hand. Even if a judgment is missing, nothing inflates: the anchor
+previous run do not count); the run then stops before `update`, so yesterday's data stays live.
+Replace the secret with a new `claude setup-token` token and dispatch the workflow. Even if a judgment is missing, nothing inflates: the anchor
 gate fails closed, so an unjudged anchor never contributes citations (issue
 #241). A dataset that lost citations to a judgment failed below those
 thresholds recovers on its own: once the anchor is judged a data paper, the
@@ -135,28 +136,24 @@ judge did not run, or ran as another model). Repair the file, or confirm the
 judge ran, then rerun; `--max-missing-share 1` overrides the last check for a
 deliberate run.
 **A nightly PR is open but not merging.**
-Its CI failed, or the cron could not enable auto-merge
+Its CI failed, or the run could not enable auto-merge
 (the log shows `ERROR: could not enable auto-merge`).
 Fix the cause on `main`; the PR does not need rescuing.
 Each nightly run starts from `main`, so the next night's PR carries the full state of a fresh run,
-and once it is open the cron closes every older open nightly PR as superseded.
+and once it is open the run closes every older open nightly PR as superseded.
 That cleanup runs only on a night that reaches PR creation,
 so an aborted night or one with no data changes leaves older PRs open.
-Branches not in the cron's `auto-update/<UTC timestamp>` form are never closed.
+Branches not in the pipeline's `auto-update/<UTC timestamp>` form are never closed.
 
-**Exit codes.** The script exits 0 on success, when there is nothing to commit, or when another run holds the lock.
+**Exit codes.** The script exits 0 on success or when there is nothing to commit.
 It exits 2 when a pipeline step, the push, or PR creation fails,
 and also when tonight's PR is open but enabling auto-merge or closing a superseded PR failed;
 in that case it finishes the cleanup first, and the last log line says `published ... with errors`.
 
-**Ollama unreachable.** The preflight aborts with exit 2 before any judging, so
-no run publishes stale judgments. Restart the daemon and wait for the next
-night, or run the script by hand.
-
-**Manual run.** Safe to invoke directly; the lock prevents overlap with cron:
+**Manual run.** Dispatch the workflow; the concurrency group queues it behind a run in progress:
 
 ```bash
-ssh hallu '~/dataset_citations/scripts/hallu_cron_pipeline.sh'
+gh workflow run nightly-pipeline.yml
 ```
 
 Mind the rate-limit budget: a full pass over the corpus costs roughly two days
@@ -164,5 +161,5 @@ of the OpenAlex accession-search allowance, so avoid re-running it casually.
 
 ## Schedule Customization
 
-Edit the crontab entry on hallu (`crontab -e`). The script itself takes no
-schedule argument.
+Edit the `schedule` cron in `.github/workflows/nightly-pipeline.yml`.
+The script itself takes no schedule argument.

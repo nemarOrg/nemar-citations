@@ -19,8 +19,8 @@ Reads committed data at build time:
 
 - `citations/json_opencite/*.json` — schema-v2 per-dataset citations (this PR uses these
   for the overview KPIs).
-- `dashboard_data/{network,themes,temporal}/` + `*similarities*.csv` — produced by the hallu
-  cron; wired in later phases (network, themes, UMAP, temporal).
+- `dashboard_data/{network,themes,temporal}/` + `*similarities*.csv` — produced by the nightly
+  pipeline; wired in later phases (network, themes, UMAP, temporal).
 
 Nothing in `src/lib/` ships to the client; it runs in node during `astro build`.
 
