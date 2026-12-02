@@ -311,3 +311,35 @@ def test_judge_anchors_invocations_use_the_canonical_flag():
         assert "--dataset-list-file" in text, (
             f"{script.name} calls judge-anchors without the canonical flag"
         )
+
+
+WORKFLOW = (
+    Path(__file__).parent.parent / ".github" / "workflows" / "nightly-pipeline.yml"
+)
+
+
+def test_workflow_takes_every_credential_from_secrets() -> None:
+    """#283: the pipeline went dark when it depended on host logins. The
+    judge's login and the GitHub identity must both come from secrets, and the
+    GitHub identity must be an App token: a PR merged under the built-in
+    GITHUB_TOKEN never triggers deploy-dashboard.yml."""
+    text = WORKFLOW.read_text(encoding="utf-8")
+    assert "CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}" in text
+    assert "actions/create-github-app-token" in text
+    assert "GITHUB_TOKEN: ${{ steps.app-token.outputs.token }}" in text
+    assert "secrets.GITHUB_TOKEN" not in text
+    assert "run: scripts/nightly_pipeline.sh" in text
+
+
+def test_workflow_saves_state_only_after_the_pipeline() -> None:
+    """Freshness state is restored before the run and saved after it, in a
+    step with no `if: always()`, so a failed run never marks datasets fresh
+    whose data it did not publish."""
+    text = WORKFLOW.read_text(encoding="utf-8")
+    restore = text.index("- name: Restore freshness state")
+    run = text.index("- name: Run the pipeline")
+    save = text.index("- name: Save freshness state")
+    assert restore < run < save
+    assert "always()" not in text[save:]
+    for name in ("fetch_state.json", "mention_state.json"):
+        assert text.count(name) >= 2, f"{name} is not both restored and saved"
