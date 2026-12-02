@@ -1,102 +1,45 @@
 #!/usr/bin/env bash
-# Nightly hallu pipeline: pull main, run full opencite pipeline with GPU
-# scoring, push results to an auto-update branch, open a PR. Designed to
-# run from cron at 03:00 PDT (see crontab installed alongside this script).
+# Nightly citations pipeline: discover datasets, judge anchors, fetch and gate
+# citations, score, embed and analyze, leaving the results in the working tree.
+# scripts/publish_nightly.sh then commits them and opens the PR; it is a
+# separate step so it gets a fresh App token (an App token lasts one hour, and
+# this script can run longer).
 #
-# Locking: flock prevents concurrent runs. Logs land in $REPO_DIR/.logs/.
-# Safety: a `git reset --hard origin/main` runs before any pipeline step,
-# so this script assumes the working tree is disposable between runs.
+# Runs from .github/workflows/nightly-pipeline.yml (#283), which checks out a
+# fresh main and provides every credential through the environment:
+#   GITHUB_TOKEN             - read-only GitHub access (the job's own token,
+#                              which lasts the whole job)
+#   CLAUDE_CODE_OAUTH_TOKEN  - the anchor judge's `claude -p` login
+#   OPENALEX_API_KEY, SEMANTIC_SCHOLAR_API_KEY, PUBMED_API_KEY (optional)
+# Nothing here depends on a host login, a keyring, or a GPU. It replaced the
+# hallu cron, which went dark from 2026-11-20 when first its `claude` login
+# expired and then its `gh` login moved into a keyring cron cannot read.
 #
-# Two stages: stage 1 takes the lock, opens the log and checks out main, then
-# re-execs into the script it just checked out. Stage 2 runs the pipeline. See
-# the re-exec block below for why that indirection is load-bearing.
+# The workflow's concurrency group stands in for the old flock, and the fresh
+# checkout for the old `git reset --hard` (so the re-exec handover that guarded
+# against a script resetting its own tree is gone with it).
 set -uo pipefail
 
-REPO_DIR="$HOME/dataset_citations"
-LOG_DIR="$REPO_DIR/.logs"
-LOCK_FILE="$REPO_DIR/.cron.lock"
-# Stage 2 inherits the timestamp so both halves append to one log rather than
-# splitting the run across two files.
-TS="${HALLU_CRON_TS:-$(date -u +%Y-%m-%dT%H-%M-%SZ)}"
-LOG="$LOG_DIR/cron-$TS.log"
-
-mkdir -p "$LOG_DIR"
-
-# Stage 1 only. Both the lock fd and stdout survive the exec, so stage 2
-# inherits them: re-running `exec 200>` would close the descriptor, dropping
-# the lock, and reopening it leaves a window for a second run to slip in.
-if [ -z "${HALLU_CRON_STAGE2:-}" ]; then
-  # Single-writer lock; concurrent invocations short-circuit instead of clobbering each other.
-  exec 200>"$LOCK_FILE"
-  if ! flock -n 200; then
-    echo "[hallu-cron $TS] another run in progress, skipping" | tee -a "$LOG_DIR/cron-skips.log"
-    exit 0
-  fi
-
-  # Tee all subsequent output to the timestamped log file.
-  exec > >(tee -a "$LOG") 2>&1
-fi
+TS="${PIPELINE_TS:-$(date -u +%Y-%m-%dT%H-%M-%SZ)}"
+# auto: cuda when present (a GPU runner), else mps, else cpu.
+DEVICE="${PIPELINE_DEVICE:-auto}"
+REPO_DIR="${REPO_DIR:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}"
 
 trap 'rc=$?; if [ $rc -ne 0 ]; then echo "FAILED rc=$rc at line $LINENO"; fi' EXIT
 
-echo "=== hallu-cron $TS ${HALLU_CRON_STAGE2:+stage 2 }start (host=$(hostname), pid=$$) ==="
+echo "=== nightly $TS start (host=$(hostname), device=$DEVICE) ==="
 cd "$REPO_DIR"
 
-# Pull the GitHub token from gh CLI. cron jobs run with a minimal env;
-# without this, dataset-citations-retrieve-metadata falls back to the
-# unauthenticated public API (60 req/hr) and stalls after a handful of
-# repos. gh stores the token in ~/.config/gh/hosts.yml from a prior
-# `gh auth login`; we never have to write it to disk.
-export GITHUB_TOKEN="$(gh auth token 2>/dev/null)"
+# Without a token, retrieve-metadata falls back to the unauthenticated public
+# API (60 req/hr) and stalls after a handful of repos.
 if [ -z "${GITHUB_TOKEN:-}" ]; then
-  echo "ERROR: gh auth token returned empty; aborting" >&2
+  echo "ERROR: GITHUB_TOKEN is empty; aborting" >&2
   exit 2
-fi
-
-# Reset working tree to fresh main so each cron run starts from a known
-# good state, then hand over to the version of this script that was just
-# checked out.
-#
-# WHY THE RE-EXEC: bash streams a script from an open file descriptor as it
-# runs, and git replaces files by writing a temp file and renaming it over
-# the original. The rename gives the path a new inode; the descriptor bash
-# is reading keeps pointing at the old one. So without this handover the
-# process executes the PREVIOUS run's copy of this file to completion,
-# while every `uv run` below builds the CLIs from the tree that was just
-# checked out. The script and the code it calls are then one commit apart.
-#
-# That is not theoretical. On 2026-09-17 the 03:00 run died 60 seconds in
-# with
-#     dataset-citations-judge-anchors: error: the following arguments are
-#     required: --dataset-list-file
-# because 2f2fc985 renamed that flag in the CLI and in this script in one
-# atomic commit, and the run still managed to pair the old script with the
-# new CLI. No data, no commit, no PR. Any future change that touches both a
-# CLI signature and its call site here would break the same way.
-#
-# `git pull` in place of `git reset` would not help: the hazard is the
-# inode swap under a running bash, not how the new content arrives.
-# Re-exec is the fix, because it makes bash open the new file and start
-# over from the top.
-#
-# Stage 2 skips this block: the tree is already correct, and fetching again
-# could land a newer commit and swap the inode a second time, reintroducing
-# exactly the bug this avoids.
-if [ -z "${HALLU_CRON_STAGE2:-}" ]; then
-  git fetch --quiet origin main
-  git checkout --quiet main
-  git reset --quiet --hard origin/main
-  git clean --quiet -fd citations/.checkpoints/ 2>/dev/null || true
-
-  export HALLU_CRON_STAGE2=1
-  export HALLU_CRON_TS="$TS"
-  echo "stage 1: checked out $(git rev-parse --short HEAD), re-exec into it"
-  exec "$REPO_DIR/scripts/hallu_cron_pipeline.sh" "$@"
 fi
 
 echo "main at $(git rev-parse --short HEAD)"
 
-DATASETS_LIST="/tmp/hallu_cron_discovered.txt"
+DATASETS_LIST="$(mktemp "${RUNNER_TEMP:-${TMPDIR:-/tmp}}/discovered.XXXXXX")"
 
 # 1. Discover via catalog (api.nemar.org/datasets, no GitHub for this step).
 echo "--- discover ---"
@@ -105,7 +48,7 @@ uv run dataset-citations-discover \
   --output-file "$DATASETS_LIST" \
   --no-catalog-cache
 
-# 2. Retrieve dataset metadata from GitHub (hallu's own IP = own rate-limit budget).
+# 2. Retrieve dataset metadata from GitHub (App token: 5,000 req/hr of its own).
 # Moved ahead of `update` in phase 4 (#88) so anchor adjudication has dataset
 # descriptions available, and the subsequent `update` step can consume the
 # anchor-judgment sidecars produced below.
@@ -117,7 +60,7 @@ uv run dataset-citations-discover \
 # adds a `--max-age-days` flag mirroring `update.py` so the freshness window
 # is configurable without an explicit wipe.
 echo "--- retrieve-metadata ---"
-# Guard: the cron uses `set -uo pipefail` (no -e), so a non-zero exit from
+# Guard: the script uses `set -uo pipefail` (no -e), so a non-zero exit from
 # any step would otherwise let the script continue. Adding the same guard
 # pattern that the downstream steps already use so a GitHub rate-limit or
 # transient PyGithub failure aborts cleanly instead of feeding the next
@@ -131,8 +74,8 @@ uv run dataset-citations-retrieve-metadata \
   exit 2
 }
 
-# 3. Pin the anchor judge (#241): Claude Sonnet 5.5 through the `claude` CLI
-# (~/.local/bin, on the crontab PATH), logged in as this user. It replaced the
+# 3. Pin the anchor judge (#241): Claude Sonnet 5.5 through the `claude` CLI,
+# authenticated by CLAUDE_CODE_OAUTH_TOKEN (a `claude setup-token` token). It replaced the
 # Ollama/Gemma judge, which silently errored on every anchor once the shared
 # host lost its models. No separate preflight: the judge CLI runs one real
 # judgment as its health check and exits 2 when the CLI is missing, logged
@@ -234,7 +177,7 @@ uv run dataset-citations-prune-mirrored \
 #     API key, so ~1,000 requests). A full pass over the corpus is ~1,979
 #     requests (~2.6 per dataset, so it scales with the corpus), i.e. ~2
 #     days of budget, and an exhausted budget makes opencite
-#     sleep on a 24h Retry-After while still holding this script's flock. The
+#     sleep on a 24h Retry-After until the job's timeout kills the run. The
 #     7-day rolling window refreshes ~1/7 of the corpus per night (~280
 #     requests) and --max-datasets caps the cold-start pass so the first few
 #     nights stagger instead of blowing the budget.
@@ -262,45 +205,45 @@ uv run dataset-citations-dedupe \
   --citations-dir citations/json_opencite \
   || echo "WARN: dataset-citations-dedupe failed; duplicate citing works may remain and inflate counts. See the error above." >&2
 
-# 4. Semantic confidence scoring on RTX 4090. --skip-existing is a small speedup
+# 4. Semantic confidence scoring. --skip-existing is a small speedup
 #    for unchanged citation files. Same `|| exit 2` guard as the other GPU
-#    steps so a CUDA OOM aborts cleanly instead of feeding empty scores
+#    steps so an out-of-memory failure aborts cleanly instead of feeding empty scores
 #    downstream.
 #
 #    No HuggingFace credential is required or wanted here (#217). Both
-#    checkpoints are public and already in this host's hub cache, and
+#    checkpoints are public (the workflow caches the hub between runs), and
 #    `utils.model_loading` loads them with the network disabled before it will
 #    consider the Hub. An EXPIRED token used to be worse than none at all: it
 #    turned anonymous-readable public models into hard 401s and took down the
 #    runs on 2026-09-15 and 2026-09-16.
-echo "--- score-confidence (cuda) ---"
+echo "--- score-confidence ($DEVICE) ---"
 uv run dataset-citations-score-confidence \
   --citations-dir citations/json_opencite \
   --datasets-dir datasets \
-  --device cuda \
+  --device "$DEVICE" \
   --skip-existing || {
   echo "ERROR: dataset-citations-score-confidence failed; aborting." >&2
   exit 2
 }
 
-# 5a. Sentence-transformer embeddings on the RTX 4090. Phase 2 of epic #96
-#     (#98) moved this step off CI because CPU torch in GitHub Actions took
-#     ~10x longer than CUDA on hallu. `--skip-existing` is consistent with
+# 5a. Sentence-transformer embeddings. Phase 2 of epic #96 (#98) moved this
+#     step to hallu's GPU when full runs were the norm; now that a night only
+#     embeds what changed, CPU on a GitHub runner is fast enough (#283). `--skip-existing` is consistent with
 #     the rest of the pipeline; the CLI also skips via the embedding
 #     registry by default, so the flag is explicit-intent rather than a
 #     behavior change. Outputs land under `embeddings/`, ready for the
 #     UMAP step phase 3 (#99) wires in right after this block.
 #
-#     Guard with `|| { exit 2; }` because the cron uses `set -uo pipefail`
+#     Guard with `|| { exit 2; }` because the script uses `set -uo pipefail`
 #     (no -e); a non-zero exit otherwise would not halt the script and we
 #     would publish a citation update without refreshed embeddings.
-echo "--- generate-embeddings (cuda) ---"
+echo "--- generate-embeddings ($DEVICE) ---"
 uv run dataset-citations-generate-embeddings \
   --citations citations/json_opencite \
   --datasets datasets \
   --embeddings-dir embeddings \
   --embedding-type both \
-  --device cuda \
+  --device "$DEVICE" \
   --skip-existing || {
   echo "ERROR: dataset-citations-generate-embeddings failed; aborting before commit." >&2
   exit 2
@@ -311,11 +254,10 @@ uv run dataset-citations-generate-embeddings \
 #     similarity exports directly into `dashboard_data/`. The dashboard
 #     aggregator (`dashboard/data/aggregator.py::_load_citation_similarities`)
 #     globs `*similarities*.csv` at the top level of `dashboard_data/`, so
-#     the CSVs MUST land flat there — NOT under a `citation_similarities/`
+#     the CSVs MUST land flat there, NOT under a `citation_similarities/`
 #     subdir, which would render the panel empty.
 #
-#     UMAP itself is CPU-bound and cheap; we keep it on hallu so the entire
-#     data refresh happens on one host instead of bouncing through CI. The
+#     UMAP itself is CPU-bound and cheap. The
 #     CLI has no `--skip-existing` today (output filename is timestamped,
 #     see analyze_umap.py); rebuilding every run is acceptable since the
 #     compute is small. `set -uo pipefail` does not abort on non-zero
@@ -346,10 +288,10 @@ uv run dataset-citations-export-modalities ||
 
 # 6. Theme / network / temporal analyses. Epic #96 phase 5 removed these
 #    invocations from `.github/workflows/deploy-dashboard.yml` on the
-#    expectation that the cron produces them; the initial epic ship only
+#    expectation that this pipeline produces them; the initial epic ship only
 #    wired generate-embeddings + analyze-umap and missed these three. They
-#    are CPU-only and cheap; running here keeps the "hallu is the sole
-#    producer" invariant true so the CI verify step at deploy time finds
+#    are CPU-only and cheap; running here keeps "this pipeline is the sole
+#    producer" true so the CI verify step at deploy time finds
 #    the populated dirs. Each is guarded so a single analysis failure
 #    aborts cleanly under `set -uo pipefail` (no -e).
 echo "--- generate-themes ---"
@@ -379,106 +321,4 @@ uv run python -m dataset_citations.analysis.generate_temporal \
   exit 2
 }
 
-# Bail cleanly if no tracked data changed (typical when nothing is stale).
-# `dashboard_data/` and `embeddings/` are included because deploy-dashboard.yml
-# verifies their presence on a fresh CI checkout (epic #96 / #101 / #103). The
-# previous-pipeline gitignore patterns that excluded the analysis subdirs were
-# removed in the same epic so the cron can actually commit them.
-if git diff --quiet citations/ datasets/ embeddings/ dashboard_data/; then
-  echo "no tracked data changes, nothing to commit"
-  exit 0
-fi
-
-# Commit + push to a timestamped branch; open a PR that auto-merges on green CI
-# (see below), which fires the deploy.
-BRANCH="auto-update/$TS"
-git checkout -b "$BRANCH"
-git add citations/ datasets/ embeddings/ dashboard_data/
-DIFFSTAT="$(git diff --cached --stat | tail -5)"
-git commit -m "data: hallu nightly pipeline ($TS)
-
-GPU semantic scoring + embeddings on RTX 4090. Pipeline:
-  catalog discover -> metadata -> judge-anchors -> opencite fetch
-  -> gate-anchors -> prune-mirrored -> find-mentions -> dedupe -> score-confidence
-  -> generate-embeddings
-
-$(echo "$DIFFSTAT")"
-
-if ! git push -u --quiet origin "$BRANCH"; then
-  echo "ERROR: git push of $BRANCH failed; no PR opened" >&2
-  exit 2
-fi
-
-if ! PR_URL=$(gh pr create --base main --head "$BRANCH" \
-  --title "Nightly pipeline: $TS" \
-  --body "Auto-generated by hallu cron (03:00 PDT). GPU-scored on RTX 4090.
-
-Diffstat:
-
-\`\`\`
-$DIFFSTAT
-\`\`\`
-
-Auto-merging on green CI. Cloudflare deploy fires via deploy-dashboard.yml's push trigger.") \
-  || [[ ! "${PR_URL##*/}" =~ ^[0-9]+$ ]]; then
-  echo "ERROR: gh pr create failed for $BRANCH (output: ${PR_URL:-none})" >&2
-  exit 2
-fi
-PR_NUMBER="${PR_URL##*/}"
-echo "PR: $PR_URL"
-
-# Publishing problems past this point leave tonight's PR open, so they are
-# reported and the run exits 2 at the end rather than stopping here.
-PUBLISH_OK=1
-
-# Auto-merge once CI is green. Data PRs have no human-reviewable
-# content; CI is the only gate. --merge preserves commit history
-# (no squash), --delete-branch keeps the remote tidy.
-if gh pr merge --auto --merge --delete-branch "$PR_URL"; then
-  echo "auto-merge enabled on $PR_URL"
-else
-  echo "ERROR: could not enable auto-merge on $PR_URL; merge it by hand" >&2
-  PUBLISH_OK=0
-fi
-
-# Every nightly run starts from `git reset --hard origin/main`, so tonight's PR
-# carries the full state of a run from main and supersedes any older nightly
-# PR still open (its CI failed, it now conflicts, or its auto-merge never
-# took). Close those so a stale one cannot merge later on top of newer data.
-
-# Print the numbers of the open nightly PRs opened before PR number $1,
-# reading "<number> <head branch>" lines on stdin. Only branches in the
-# cron's own auto-update/<UTC timestamp> form qualify, so a hand-named branch
-# is never closed. The `|| [[ -n ... ]]` keeps a last line that has no
-# trailing newline.
-superseded_nightly_prs() {
-  local num head
-  local nightly='^auto-update/[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}-[0-9]{2}-[0-9]{2}Z$'
-  while read -r num head || [[ -n "$num" ]]; do
-    if [[ "$num" =~ ^[0-9]+$ && "$head" =~ $nightly ]] && (( num < $1 )); then
-      echo "$num"
-    fi
-  done
-}
-
-if OPEN_PRS=$(gh pr list --state open --base main --limit 100 \
-    --json number,headRefName --jq '.[] | "\(.number) \(.headRefName)"'); then
-  for OLD_PR in $(superseded_nightly_prs "$PR_NUMBER" <<< "$OPEN_PRS"); do
-    if gh pr close "$OLD_PR" --delete-branch \
-        --comment "Superseded by $PR_URL, which carries the full state of a nightly run from main."; then
-      echo "closed superseded nightly PR #$OLD_PR"
-    else
-      echo "ERROR: could not close superseded nightly PR #$OLD_PR" >&2
-      PUBLISH_OK=0
-    fi
-  done
-else
-  echo "ERROR: could not list open PRs; superseded nightly PRs left open" >&2
-  PUBLISH_OK=0
-fi
-
-if [[ "$PUBLISH_OK" != 1 ]]; then
-  echo "=== hallu-cron $TS published $PR_URL with errors (see above) ===" >&2
-  exit 2
-fi
-echo "=== hallu-cron $TS done ==="
+echo "=== nightly $TS pipeline done; publish with scripts/publish_nightly.sh ==="

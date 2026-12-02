@@ -4,8 +4,8 @@ name: Deploy Citation Dashboard
 # nemar-dashboard Cloudflare Pages project at dashboard.nemar.org/citations/.
 #
 # The Astro app builds STATICALLY from data committed to this repo
-# (citations/json_opencite/ + dashboard_data/), which the hallu cron produces
-# and commits via its auto-update PR. Merging that PR (or any change to web/ or
+# (citations/json_opencite/ + dashboard_data/), which nightly-pipeline.yml
+# produces and commits via its auto-update PR. Merging that PR (or any change to web/ or
 # the data) fires this workflow and Cloudflare Pages picks up the rebuild.
 # This replaced the Python f-string dashboard generator at the epic #127
 # cutover (#144); the Astro app fixes the count + map correctness bugs (#116).
@@ -16,6 +16,8 @@ on:
       - main
     paths:
       - "citations/json_opencite/**"
+      # Freshness state the nightly pipeline commits with its data; no page reads it.
+      - "!citations/json_opencite/.mention_state.json"
       - "datasets/**"
       - "dashboard_data/**"
       - "web/**"

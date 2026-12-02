@@ -20,7 +20,7 @@ def generate_network(citations_dir: Path, output_dir: Path):
     paper_to_datasets = defaultdict(lambda: {"datasets": set(), "year": None})
 
     # Process all citation files
-    for json_file in citations_dir.glob("*.json"):
+    for json_file in citations_dir.glob("*_citations.json"):
         dataset_id = json_file.stem.replace("_citations", "")
 
         with open(json_file) as f:

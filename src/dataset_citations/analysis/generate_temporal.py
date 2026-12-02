@@ -42,7 +42,7 @@ def generate_temporal(
     yearly_high_conf: dict[int, int] = defaultdict(int)
     yearly_datasets: dict[int, set[str]] = defaultdict(set)
 
-    for json_file in citations_dir.glob("*.json"):
+    for json_file in citations_dir.glob("*_citations.json"):
         dataset_id = json_file.stem.replace("_citations", "")
 
         with open(json_file) as f:

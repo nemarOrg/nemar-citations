@@ -1,18 +1,18 @@
 #!/usr/bin/env bash
-# Manual rerun helper for the hallu nightly pipeline. The core steps of
-# scripts/hallu_cron_pipeline.sh (it omits prune-mirrored, find-mentions, and
+# Manual rerun helper for the nightly pipeline. The core steps of
+# scripts/nightly_pipeline.sh (it omits prune-mirrored, find-mentions, and
 # dedupe) without the flock/PR/auto-merge scaffolding, so an operator can
 # iterate on a single stage.
 #
 # Usage:
-#   scripts/hallu_rerun.sh                   # full pipeline (no lock, no PR)
-#   scripts/hallu_rerun.sh --judge-only      # just step 3a (anchor adjudication)
-#   scripts/hallu_rerun.sh --update-only     # just step 3b (opencite fetch + anchor gate)
-#   scripts/hallu_rerun.sh --score-only      # just step 4 (GPU scoring)
-#   scripts/hallu_rerun.sh --embeddings-only # just step 5a (GPU embeddings)
-#   scripts/hallu_rerun.sh --umap-only       # just step 5b (UMAP on embeddings)
-#   scripts/hallu_rerun.sh --analysis-only   # just step 6 (themes + network + temporal)
-#   scripts/hallu_rerun.sh --dry-run         # print the steps that would run
+#   scripts/pipeline_rerun.sh                   # full pipeline (no PR)
+#   scripts/pipeline_rerun.sh --judge-only      # just step 3a (anchor adjudication)
+#   scripts/pipeline_rerun.sh --update-only     # just step 3b (opencite fetch + anchor gate)
+#   scripts/pipeline_rerun.sh --score-only      # just step 4 (scoring)
+#   scripts/pipeline_rerun.sh --embeddings-only # just step 5a (embeddings)
+#   scripts/pipeline_rerun.sh --umap-only       # just step 5b (UMAP on embeddings)
+#   scripts/pipeline_rerun.sh --analysis-only   # just step 6 (themes + network + temporal)
+#   scripts/pipeline_rerun.sh --dry-run         # print the steps that would run
 #
 # Assumes:
 #   - cwd is the repo root (or $REPO_DIR is exported).
@@ -23,7 +23,9 @@
 set -uo pipefail
 
 REPO_DIR="${REPO_DIR:-$PWD}"
-DATASETS_LIST="${DATASETS_LIST:-/tmp/hallu_rerun_discovered.txt}"
+DATASETS_LIST="${DATASETS_LIST:-$(mktemp "${TMPDIR:-/tmp}/pipeline_rerun.XXXXXX")}"
+# auto: cuda, else mps, else cpu. Set PIPELINE_DEVICE to force one.
+DEVICE="${PIPELINE_DEVICE:-auto}"
 
 MODE="full"
 DRY_RUN=0
@@ -49,7 +51,7 @@ done
 
 cd "$REPO_DIR"
 
-# Mirror the cron's GitHub auth path: pull the token from `gh` so the
+# For an operator shell: pull the token from `gh` so the
 # downstream CLIs hit the authenticated GitHub API (5000 req/hr) instead
 # of falling back to the unauthenticated public API (60 req/hr). An
 # operator running this in a fresh login shell where gh is configured
@@ -129,13 +131,12 @@ score_confidence() {
   run uv run dataset-citations-score-confidence \
     --citations-dir citations/json_opencite \
     --datasets-dir datasets \
-    --device cuda \
+    --device "$DEVICE" \
     --skip-existing
 }
 
 embeddings() {
-  # Phase 2 of epic #96 (#98) moved sentence-transformer embedding
-  # generation off CI onto hallu's RTX 4090. `--skip-existing` is the
+  # `--skip-existing` is the
   # explicit form of the CLI's default registry-skip behavior; mirrors
   # the score-confidence convention. The cron guards this step with an
   # explicit `|| exit 2` so a partial run does not feed downstream
@@ -145,7 +146,7 @@ embeddings() {
     --datasets datasets \
     --embeddings-dir embeddings \
     --embedding-type both \
-    --device cuda \
+    --device "$DEVICE" \
     --skip-existing
 }
 
@@ -173,7 +174,7 @@ umap_analysis() {
 # Step 6: theme / network / temporal analyses -> dashboard_data/{themes,network,
 # temporal}/. PR #108 added these to the cron but not here, so manual recovery
 # could not satisfy deploy-dashboard.yml's verify (it hard-requires the three
-# dirs be non-empty). Mirror the cron exactly: same CLIs, mkdir, and explicit
+# dirs be non-empty). Mirror the nightly pipeline exactly: same CLIs, mkdir, and explicit
 # `|| exit 2` guard (the helper runs under `set -uo pipefail`, no -e).
 themes_analysis() {
   mkdir -p dashboard_data/themes

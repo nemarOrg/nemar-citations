@@ -86,7 +86,7 @@ Downstream consumers of this artifact should treat:
 - `citation_details[].source_doi` + `source_relation` as required fields; they tell the website which DOI anchor surfaced the citation. `source_relation` is the DataCite label of that anchor and only a hint; whether an anchor contributed citations is `metadata.anchors[].kept` / `kept_reason` (the fail-closed anchor gate, #241).
 
 ## Deploy targets
-- `dashboard.nemar.org/citations/`: Cloudflare Pages project `nemar-dashboard`. Canonical citation surface. Deployed by `.github/workflows/deploy-dashboard.yml` when the hallu cron's auto-update PR (or a `web/` change) lands on `main`.
+- `dashboard.nemar.org/citations/`: Cloudflare Pages project `nemar-dashboard`. Canonical citation surface. Deployed by `.github/workflows/deploy-dashboard.yml` when the nightly pipeline's auto-update PR (or a `web/` change) lands on `main`.
 - `nemar.org` — Cloudflare Pages project owned by `nemar/website`. Does not embed citation data today.
 - `api.nemar.org` / `data.nemar.org` — Cloudflare Worker owned by `nemar/nemar-cli/backend/`.
 

@@ -20,7 +20,7 @@ def generate_themes(citations_dir: Path, output_dir: Path):
     # Collect all high-confidence citation titles
     citation_texts_by_theme = defaultdict(list)
 
-    for json_file in citations_dir.glob("*.json"):
+    for json_file in citations_dir.glob("*_citations.json"):
         with open(json_file) as f:
             data = json.load(f)
             citations = data.get("citation_details", [])
