@@ -74,8 +74,9 @@ _API_FAILURE_STATUSES = frozenset({"rate_limit", "auth", "network", "parse", "ot
 _KEEP_EXISTING_STATUSES = _API_FAILURE_STATUSES | {JUDGMENT_UNREADABLE}
 
 # Per-output-dir cache of the last time each dataset was fetched. Kept OUT of
-# the committed citation JSON (and gitignored) so the freshness gate has a
-# timestamp that advances every run without churning the diff. `date_last_updated`
+# the citation JSON so the freshness gate has a timestamp that advances every
+# run without churning each dataset's diff. The nightly pipeline commits it with
+# the data (#283), since a fresh runner has no other copy. `date_last_updated`
 # inside the citation JSON now means "last content change" (issue #165), so it
 # can no longer double as the freshness signal.
 # Smallest processed batch that can be read as evidence of an upstream outage.
@@ -274,7 +275,7 @@ def run_opencite_backend(args: argparse.Namespace) -> None:
         # Freshness gate: skip a re-fetch when the on-disk result is stable
         # (not a transient API failure) AND we checked it within the window,
         # unless an anchor it never fetched through now qualifies.
-        # The last-checked signal comes from the gitignored fetch-state cache,
+        # The last-checked signal comes from the fetch-state file,
         # NOT date_last_updated, which now only advances on real content change.
         if (
             max_age_seconds is not None
@@ -473,8 +474,8 @@ def main():
         help=(
             "Skip a re-fetch when the existing JSON has a stable (non-transient) "
             "fetch_status AND the dataset was last fetched within this many days, "
-            "per the gitignored .fetch_state.json cache (default: 7, so the "
-            "nightly cron refreshes each dataset about weekly). A dataset with an "
+            "per the .fetch_state.json file (default: 7, so the "
+            "nightly pipeline refreshes each dataset about weekly). A dataset with an "
             "anchor that newly qualifies is refetched regardless. Set to 0 to "
             "force re-fetch every dataset on every invocation."
         ),

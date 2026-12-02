@@ -324,7 +324,7 @@ class FreshnessGateTests(TestCase):
         self.openalex = _OpenAlexServer(self)
         self.backend = self.openalex.backend
 
-    def test_state_file_written_and_gitignored_name(self) -> None:
+    def test_state_file_written_under_its_dotfile_name(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             cdir = Path(tmp) / "json_opencite"
             _seed(cdir, "ds002718")
