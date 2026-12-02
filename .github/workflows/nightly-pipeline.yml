@@ -92,9 +92,12 @@ jobs:
           PUBMED_API_KEY: ${{ secrets.PUBMED_API_KEY }}
         run: |
           df -h / | tail -1
+          # Resolve the device once so the publish step's commit message names
+          # the real one, not "auto". cpu on GitHub's runners.
+          device="$(uv run python -c 'import torch; print("cuda" if torch.cuda.is_available() else "cpu")')"
           ts="$(date -u +%Y-%m-%dT%H-%M-%SZ)"
-          echo "PIPELINE_TS=$ts" >> "$GITHUB_ENV"
-          PIPELINE_TS="$ts" scripts/nightly_pipeline.sh
+          { echo "PIPELINE_TS=$ts"; echo "PIPELINE_DEVICE=$device"; } >> "$GITHUB_ENV"
+          PIPELINE_TS="$ts" PIPELINE_DEVICE="$device" scripts/nightly_pipeline.sh
 
       - name: Create nemar-bot App token
         id: app-token
