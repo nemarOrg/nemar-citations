@@ -28,7 +28,7 @@ The dashboard stayed frozen at 2026-11-19 while every run failed.
 Credentials now come only from repository secrets.
 
 A night only rescores and re-embeds what changed,
-so CPU torch is fast enough: about 1.5 hours against hallu's 17 minutes.
+so CPU torch should be fast enough: an estimated 1.5 hours against hallu's 17 minutes, to be confirmed by the first runs.
 To move the job onto a self-hosted runner (a GPU host, for example),
 set the repository variable `PIPELINE_RUNNER` to its label;
 the script picks `cuda`, `mps` or `cpu` at run time (`PIPELINE_DEVICE` overrides).
@@ -42,9 +42,11 @@ Repository secrets:
   A judge or prompt change re-judges every anchor once, on the order of a thousand calls;
   steady-state nights judge only new, relabeled, or failed anchors.
 - `NEMAR_APP_ID`, `NEMAR_APP_PRIVATE_KEY`: the nemar-bot GitHub App,
-  which reads GitHub, pushes the data branch and opens the PR.
+  which pushes the data branch and opens the PR (`scripts/publish_nightly.sh`).
   It has to be an App token: a PR merged under the built-in `GITHUB_TOKEN` does not trigger other workflows,
   so `deploy-dashboard.yml` would never run and the dashboard would go stale behind green runs.
+  An App token expires after one hour, so it is minted after the pipeline step, just before publishing.
+  The pipeline itself reads GitHub with the job's own token, which lasts the whole job.
 - Optional, to raise opencite's limits: `OPENALEX_API_KEY`, `SEMANTIC_SCHOLAR_API_KEY`, `PUBMED_API_KEY`.
   `OPENCITE_DISABLED_SOURCES` turns a source off without a code change.
 
@@ -59,13 +61,12 @@ That took the pipeline down on 2026-09-15 and 2026-09-16 (issue #217).
 
 `update` and `find-mentions` record when they last checked each dataset,
 in `citations/.fetch_state.json` and `citations/json_opencite/.mention_state.json`.
-Both are gitignored, and a fresh runner has neither,
-so without them every run would refetch the whole catalog
-and spend about two days of the OpenAlex accession-search allowance.
-The workflow keeps them on the `pipeline-state` branch:
-it restores them before the run and saves them only after a successful one,
-so a failed run never marks datasets fresh whose data it did not publish.
-If the branch is missing, the run warns and starts cold.
+A fresh runner starts from the repository alone,
+so both files are tracked and commit with the data in the nightly PR.
+They reach `main` only when the data does:
+a run whose PR never merges does not mark its datasets fresh.
+The cost is that nearly every night opens a PR, since the timestamps change even when no citation does.
+`deploy-dashboard.yml` ignores the mention-state file, so a state-only night does not redeploy.
 
 ## Safety Properties
 
@@ -77,8 +78,9 @@ If the branch is missing, the run warns and starts cold.
   step carries an explicit `|| { exit 2; }`. Cleanup steps (`prune-mirrored`,
   `dedupe`, the export steps) warn instead, since they cannot corrupt anything
   downstream.
-- **No-op exit.** If nothing tracked changed, the script exits 0 before
-  committing, which is the normal outcome on a quiet night.
+- **No-op exit.** If nothing under the data directories changed (new files included),
+  `publish_nightly.sh` exits 0 before committing.
+  With the freshness state tracked, that is rare.
 
 ## Logs
 
@@ -145,8 +147,8 @@ That cleanup runs only on a night that reaches PR creation,
 so an aborted night or one with no data changes leaves older PRs open.
 Branches not in the pipeline's `auto-update/<UTC timestamp>` form are never closed.
 
-**Exit codes.** The script exits 0 on success or when there is nothing to commit.
-It exits 2 when a pipeline step, the push, or PR creation fails,
+**Exit codes.** `nightly_pipeline.sh` exits 2 when a pipeline step fails, and 0 otherwise.
+`publish_nightly.sh` exits 0 on success or when there is nothing to commit, and 2 when the push or PR creation fails,
 and also when tonight's PR is open but enabling auto-merge or closing a superseded PR failed;
 in that case it finishes the cleanup first, and the last log line says `published ... with errors`.
 
