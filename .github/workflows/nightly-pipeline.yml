@@ -71,9 +71,10 @@ jobs:
 
       - name: Install the claude CLI
         # Pinned: the judge parses the CLI's JSON output, so a CLI upgrade is
-        # a deliberate change, like a judge-model change.
+        # a deliberate change, like a judge-model change. --trust lets its
+        # postinstall fetch the native binary; bun blocks it by default.
         run: |
-          bun install -g @anthropic-ai/claude-code@2.1.331
+          bun install -g --trust @anthropic-ai/claude-code@2.1.331
           echo "CLAUDE_BIN=$HOME/.bun/bin/claude" >> "$GITHUB_ENV"
           "$HOME/.bun/bin/claude" --version
 
