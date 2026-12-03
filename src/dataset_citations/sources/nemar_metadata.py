@@ -48,11 +48,17 @@ _CITATION_RELATIONS: frozenset[RelationType] = frozenset(get_args(RelationType))
 
 DEFAULT_DATA_API_BASE = "https://data.nemar.org"
 DEFAULT_DATA_API_TIMEOUT = 15.0
-# Waits before each retry of a data.nemar.org request that failed with a 5xx. The Worker has answered runs of requests with HTTP 500 while
-# the same request succeeds moments later (2026-12-03), and a 5xx used to drop
-# the dataset. Short on purpose: when the retries run out, the request falls
-# back to GitHub, and a long wait would multiply over every dataset in a run.
+# Waits before each retry of a data.nemar.org request that failed with a 5xx.
+# The Worker has answered runs of requests with HTTP 500 while the same request
+# succeeds moments later (2026-12-03), and a 5xx used to drop the dataset.
+# Short on purpose: when the retries run out, the request falls back to GitHub,
+# and a long wait would multiply over every dataset in a run.
 DEFAULT_DATA_API_RETRY_DELAYS: tuple[float, ...] = (1.0, 2.0)
+# After this many requests in a row whose 5xx outlasted the retries, the Worker
+# is treated as down: later requests get one attempt each, with no retry, until
+# one gets a non-5xx answer. Bounds a full outage to the cost of one request a
+# dataset instead of three plus the waits.
+DATA_API_OUTAGE_THRESHOLD = 5
 
 
 @dataclass(frozen=True, slots=True)
@@ -98,6 +104,7 @@ class NemarMetadataSource:
         self.data_api_base = data_api_base.rstrip("/")
         self.data_api_timeout = data_api_timeout
         self.data_api_retry_delays = data_api_retry_delays
+        self._data_api_failures_in_a_row = 0
 
     def get_doi_references(
         self, dataset_id: str, org: str = "nemarDatasets"
@@ -132,6 +139,18 @@ class NemarMetadataSource:
                 dataset_id,
                 data_api_result.detail,
             )
+            github_result = self._fetch_from_github(dataset_id, org)
+            if (
+                isinstance(github_result, FetchError)
+                and github_result.reason == "not_found"
+                and data_api_result.reason != "not_found"
+            ):
+                # GitHub has no metadata file, but data.nemar.org failed only
+                # transiently and may well serve one. Report the transient
+                # failure: a not_found stub would overwrite the dataset's
+                # existing citation file with zero citations.
+                return data_api_result
+            return github_result
         return self._fetch_from_github(dataset_id, org)
 
     def _fetch_from_data_api(self, dataset_id: str) -> FetchResult[dict[str, Any]]:
@@ -141,19 +160,29 @@ class NemarMetadataSource:
         transport failure it is the server's fault, not the dataset's, so the
         caller falls back to GitHub instead of dropping the dataset. A network
         error is not retried; it already costs a timeout and falls back at once.
+        Retries stop during an outage (see `DATA_API_OUTAGE_THRESHOLD`).
         """
         url = f"{self.data_api_base}/{dataset_id}/metadata.json"
-        retries = iter(self.data_api_retry_delays)
+        outage = self._data_api_failures_in_a_row >= DATA_API_OUTAGE_THRESHOLD
+        retries = iter(() if outage else self.data_api_retry_delays)
         while True:
             try:
                 response = requests.get(url, timeout=self.data_api_timeout)
             except requests.exceptions.RequestException as exc:
                 return FetchError("network", f"GET {url}: {exc}")
             if response.status_code < 500:
+                self._data_api_failures_in_a_row = 0
                 break
             failure = f"GET {url}: HTTP {response.status_code} {response.text[:200]}"
             delay = next(retries, None)
             if delay is None:
+                self._data_api_failures_in_a_row += 1
+                if self._data_api_failures_in_a_row == DATA_API_OUTAGE_THRESHOLD:
+                    logger.warning(
+                        "data.nemar.org failed %d requests in a row after retries; "
+                        "no more retries until it answers without a 5xx",
+                        DATA_API_OUTAGE_THRESHOLD,
+                    )
                 return FetchError("network", failure)
             logger.info("%s; retrying in %.0fs", failure, delay)
             time.sleep(delay)

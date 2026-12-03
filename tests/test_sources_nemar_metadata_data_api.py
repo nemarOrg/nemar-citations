@@ -7,6 +7,7 @@ parse path. Live network tests are gated behind RUN_INTEGRATION_TESTS=1.
 
 from __future__ import annotations
 
+import base64
 import json
 import os
 import threading
@@ -15,10 +16,11 @@ from pathlib import Path
 from typing import get_args
 from unittest import TestCase, skipUnless
 
-from github.GithubException import GithubException
+from github import Github
 
 from dataset_citations.sources.models import FetchError, FetchSuccess, RelationType
 from dataset_citations.sources.nemar_metadata import (
+    DATA_API_OUTAGE_THRESHOLD,
     NemarMetadataSource,
     parse_nemar_metadata,
 )
@@ -101,15 +103,18 @@ WORKER_500 = {
     "error": "Internal Server Error",
     "message": "An unexpected error occurred",
 }
+GITHUB_404 = {"message": "Not Found", "status": "404"}
 
 
-class _ScriptedDataApiHandler(BaseHTTPRequestHandler):
-    """Answers each GET with the next (status, body) in the server's script."""
+class _ScriptedHandler(BaseHTTPRequestHandler):
+    """Answers each GET with the next (status, body) in the server's script and
+    records the path, so one server can stand in for data.nemar.org and for the
+    GitHub REST API that PyGithub talks to."""
 
     def do_GET(self) -> None:
         server = self.server
         status, body = server.script.pop(0)  # type: ignore[attr-defined]
-        server.requests += 1  # type: ignore[attr-defined]
+        server.paths.append(self.path)  # type: ignore[attr-defined]
         payload = json.dumps(body).encode()
         self.send_response(status)
         self.send_header("Content-Type", "application/json")
@@ -121,67 +126,98 @@ class _ScriptedDataApiHandler(BaseHTTPRequestHandler):
         pass
 
 
-class _RecordingGithub:
-    """Real stand-in for the GitHub client: records which repos were asked
-    for and answers like a repo whose metadata file is missing (404)."""
-
-    def __init__(self) -> None:
-        self.repos: list[str] = []
-
-    def get_repo(self, full_name: str) -> object:
-        self.repos.append(full_name)
-        raise GithubException(404, {"message": "Not Found"}, None)
-
-
 class DataApiServerErrors(TestCase):
     """data.nemar.org 5xx handling, against a local HTTP server.
 
     On 2026-12-03 the Worker answered about two in three requests with HTTP
     500, and a 5xx used to drop the dataset (judge-anchors then stopped the
-    nightly run as untrustworthy) instead of falling back to GitHub.
+    nightly run as untrustworthy) instead of falling back to GitHub. The
+    GitHub fallback runs through a real PyGithub client pointed at the same
+    server.
     """
 
-    def serve(self, script: list[tuple[int, dict]]) -> str:
-        server = ThreadingHTTPServer(("127.0.0.1", 0), _ScriptedDataApiHandler)
-        server.script = list(script)  # type: ignore[attr-defined]
-        server.requests = 0  # type: ignore[attr-defined]
+    def setUp(self) -> None:
+        server = ThreadingHTTPServer(("127.0.0.1", 0), _ScriptedHandler)
+        server.script = []  # type: ignore[attr-defined]
+        server.paths = []  # type: ignore[attr-defined]
         thread = threading.Thread(target=server.serve_forever, daemon=True)
         thread.start()
         self.addCleanup(thread.join)
         self.addCleanup(server.server_close)
         self.addCleanup(server.shutdown)
         self.server = server
-        return f"http://127.0.0.1:{server.server_address[1]}"
+        base = f"http://127.0.0.1:{server.server_address[1]}"
+        self.src = NemarMetadataSource(data_api_base=base, data_api_retry_delays=(0, 0))
+        self.src.github = Github(base_url=base, retry=None)
 
-    def source(self, base: str) -> NemarMetadataSource:
-        src = NemarMetadataSource(data_api_base=base, data_api_retry_delays=(0, 0))
-        self.github = _RecordingGithub()
-        src.github = self.github  # type: ignore[assignment]
-        return src
+    def script(self, *responses: tuple[int, dict]) -> None:
+        self.server.script.extend(responses)  # type: ignore[attr-defined]
+
+    @property
+    def paths(self) -> list[str]:
+        return self.server.paths  # type: ignore[attr-defined]
 
     def test_transient_500s_are_retried_until_the_document_loads(self) -> None:
         payload = json.loads(FIXTURE.read_text())
-        base = self.serve([(500, WORKER_500), (500, WORKER_500), (200, payload)])
-        result = self.source(base).get_doi_references("nm000104")
+        self.script((500, WORKER_500), (500, WORKER_500), (200, payload))
+        result = self.src.get_doi_references("nm000104")
         assert isinstance(result, FetchSuccess)
         self.assertEqual(result.value, parse_nemar_metadata(payload))
-        self.assertEqual(self.server.requests, 3)  # type: ignore[attr-defined]
-        self.assertEqual(self.github.repos, [])
+        self.assertEqual(self.paths, ["/nm000104/metadata.json"] * 3)
 
     def test_persistent_500_falls_back_to_github(self) -> None:
-        base = self.serve([(500, WORKER_500)] * 3)
-        result = self.source(base).get_doi_references("nm000104")
-        self.assertEqual(self.server.requests, 3)  # type: ignore[attr-defined]
-        self.assertEqual(self.github.repos, ["nemarDatasets/nm000104"])
-        # The GitHub stand-in has no such repo, so the fallback's own answer
-        # comes back, not the data API's 500.
+        repo = {"full_name": "nemarDatasets/nm000104", "name": "nm000104"}
+        content = {
+            "type": "file",
+            "encoding": "base64",
+            "path": ".nemar/metadata.json",
+            "content": base64.b64encode(FIXTURE.read_bytes()).decode(),
+        }
+        self.script(*[(500, WORKER_500)] * 3, (200, repo), (200, content))
+        result = self.src.get_doi_references("nm000104")
+        assert isinstance(result, FetchSuccess)
+        self.assertEqual(
+            result.value, parse_nemar_metadata(json.loads(FIXTURE.read_text()))
+        )
+        self.assertEqual(self.paths[3], "/repos/nemarDatasets/nm000104")
+        self.assertTrue(self.paths[4].startswith("/repos/nemarDatasets/nm000104/"))
+
+    def test_github_404_after_a_500_keeps_the_transient_error(self) -> None:
+        # A not_found stub would overwrite the existing citation file with
+        # zero citations; a network error keeps it (cli/update.py).
+        self.script(*[(500, WORKER_500)] * 3, (404, GITHUB_404))
+        result = self.src.get_doi_references("nm000104")
+        assert isinstance(result, FetchError)
+        self.assertEqual(result.reason, "network")
+        self.assertIn("HTTP 500", result.detail)
+
+    def test_github_404_after_a_data_api_404_is_not_found(self) -> None:
+        self.script((404, {"error": "not found"}), (404, GITHUB_404))
+        result = self.src.get_doi_references("nm000104")
         assert isinstance(result, FetchError)
         self.assertEqual(result.reason, "not_found")
 
     def test_client_error_is_not_retried(self) -> None:
-        base = self.serve([(403, {"error": "forbidden"})])
-        result = self.source(base).get_doi_references("nm000104")
-        self.assertEqual(self.server.requests, 1)  # type: ignore[attr-defined]
+        self.script((403, {"error": "forbidden"}))
+        result = self.src.get_doi_references("nm000104")
         assert isinstance(result, FetchError)
         self.assertEqual(result.reason, "other")
-        self.assertEqual(self.github.repos, [])
+        self.assertEqual(len(self.paths), 1)
+
+    def test_retries_stop_during_an_outage_and_resume_after(self) -> None:
+        for _ in range(DATA_API_OUTAGE_THRESHOLD):
+            self.script(*[(500, WORKER_500)] * 3)
+            self.assertIsInstance(self.src._fetch_from_data_api("nm000104"), FetchError)
+        self.assertEqual(len(self.paths), 3 * DATA_API_OUTAGE_THRESHOLD)
+
+        # In the outage, one attempt each.
+        self.script((500, WORKER_500))
+        self.assertIsInstance(self.src._fetch_from_data_api("nm000104"), FetchError)
+        self.assertEqual(len(self.paths), 3 * DATA_API_OUTAGE_THRESHOLD + 1)
+
+        # A non-5xx answer ends it; the next 5xx is retried again.
+        payload = json.loads(FIXTURE.read_text())
+        self.script((200, payload), (500, WORKER_500), (200, payload))
+        self.assertIsInstance(self.src._fetch_from_data_api("nm000104"), FetchSuccess)
+        self.assertIsInstance(self.src._fetch_from_data_api("nm000104"), FetchSuccess)
+        self.assertEqual(len(self.paths), 3 * DATA_API_OUTAGE_THRESHOLD + 4)
