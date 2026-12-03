@@ -21,6 +21,7 @@ from __future__ import annotations
 
 import json
 import logging
+import time
 from dataclasses import dataclass
 from typing import Any, cast, get_args
 
@@ -47,6 +48,11 @@ _CITATION_RELATIONS: frozenset[RelationType] = frozenset(get_args(RelationType))
 
 DEFAULT_DATA_API_BASE = "https://data.nemar.org"
 DEFAULT_DATA_API_TIMEOUT = 15.0
+# Waits before each retry of a data.nemar.org request that failed with a 5xx. The Worker has answered runs of requests with HTTP 500 while
+# the same request succeeds moments later (2026-12-03), and a 5xx used to drop
+# the dataset. Short on purpose: when the retries run out, the request falls
+# back to GitHub, and a long wait would multiply over every dataset in a run.
+DEFAULT_DATA_API_RETRY_DELAYS: tuple[float, ...] = (1.0, 2.0)
 
 
 @dataclass(frozen=True, slots=True)
@@ -85,11 +91,13 @@ class NemarMetadataSource:
         prefer_data_api: bool = True,
         data_api_base: str = DEFAULT_DATA_API_BASE,
         data_api_timeout: float = DEFAULT_DATA_API_TIMEOUT,
+        data_api_retry_delays: tuple[float, ...] = DEFAULT_DATA_API_RETRY_DELAYS,
     ) -> None:
         self.github = build_github(github_token)
         self.prefer_data_api = prefer_data_api
         self.data_api_base = data_api_base.rstrip("/")
         self.data_api_timeout = data_api_timeout
+        self.data_api_retry_delays = data_api_retry_delays
 
     def get_doi_references(
         self, dataset_id: str, org: str = "nemarDatasets"
@@ -105,6 +113,7 @@ class NemarMetadataSource:
           1. `data.nemar.org/<id>/metadata.json` (unless `prefer_data_api=False`).
           2. GitHub git tree on `<org>/<dataset_id>/.nemar/metadata.json`.
         Transient or absence-style errors from path 1 (not_found, rate_limit,
+        network, and a 5xx that outlasts its retries, which path 1 reports as
         network) fall back to path 2 so a 30-second worker blip doesn't drop
         every dataset in the window. Parse errors and unclassified failures
         short-circuit so the operator can investigate a malformed payload.
@@ -126,11 +135,28 @@ class NemarMetadataSource:
         return self._fetch_from_github(dataset_id, org)
 
     def _fetch_from_data_api(self, dataset_id: str) -> FetchResult[dict[str, Any]]:
+        """GET the data.nemar.org document, retrying a 5xx.
+
+        A 5xx that outlasts the retries is reported as `network`: like a
+        transport failure it is the server's fault, not the dataset's, so the
+        caller falls back to GitHub instead of dropping the dataset. A network
+        error is not retried; it already costs a timeout and falls back at once.
+        """
         url = f"{self.data_api_base}/{dataset_id}/metadata.json"
-        try:
-            response = requests.get(url, timeout=self.data_api_timeout)
-        except requests.exceptions.RequestException as exc:
-            return FetchError("network", f"GET {url}: {exc}")
+        retries = iter(self.data_api_retry_delays)
+        while True:
+            try:
+                response = requests.get(url, timeout=self.data_api_timeout)
+            except requests.exceptions.RequestException as exc:
+                return FetchError("network", f"GET {url}: {exc}")
+            if response.status_code < 500:
+                break
+            failure = f"GET {url}: HTTP {response.status_code} {response.text[:200]}"
+            delay = next(retries, None)
+            if delay is None:
+                return FetchError("network", failure)
+            logger.info("%s; retrying in %.0fs", failure, delay)
+            time.sleep(delay)
 
         if response.status_code == 404:
             return FetchError("not_found", f"{url} returned 404")
