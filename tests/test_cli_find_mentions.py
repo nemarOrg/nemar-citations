@@ -90,6 +90,8 @@ class _OpenAlexServer:
 
     def __init__(self, test: TestCase) -> None:
         self.reply: ReplyFn = lambda _term, _cursor: EMPTY
+        # What a 429 asks the client to wait, in seconds.
+        self.retry_after = "0"
         self.searched: list[str] = []
         _bypass_proxies_for_loopback(test)
         server = ThreadingHTTPServer(("127.0.0.1", 0), self._handler())
@@ -118,7 +120,7 @@ class _OpenAlexServer:
                 self.send_header("Content-Type", "application/json")
                 self.send_header("Content-Length", str(len(body)))
                 if status == 429:
-                    self.send_header("Retry-After", "0")
+                    self.send_header("Retry-After", outer.retry_after)
                 self.end_headers()
                 self.wfile.write(body)
 
@@ -146,7 +148,8 @@ class _OpenAlexServer:
         class LocalBackend(AccessionSearchBackend):
             _openalex_client_cls = LocalOpenAlex
 
-        return LocalBackend(max_results=0)
+        # A deadline far above a local round trip, far below a test timeout.
+        return LocalBackend(max_results=0, request_deadline_seconds=1.0)
 
 
 def _args(
@@ -514,6 +517,72 @@ class DegradedSearchTests(TestCase):
             self.assertIn("accession search failed for ds005964", logs.output[0])
             self.assertEqual(self.openalex.searched, ["on005964", "ds005964"])
             self.assertNotIn("on005964", _state(cdir))
+
+
+class ExhaustedBudgetTests(TestCase):
+    """An exhausted OpenAlex budget must stop the run, not hold it for hours.
+
+    OpenAlex answers a spent daily budget with a 429 whose Retry-After runs to
+    00:00 UTC, and opencite sleeps for all of it: on 2026-12-03 that was
+    49,746 s, and the nightly job sat in find-mentions until its timeout
+    cancelled it. The server here asks for an hour; the backend's deadline is
+    one second.
+    """
+
+    def setUp(self) -> None:
+        self.openalex = _OpenAlexServer(self)
+        self.openalex.reply = lambda _term, _cursor: RATE_LIMITED
+        self.openalex.retry_after = "3600"
+        self.backend = self.openalex.backend
+
+    def test_refusal_stops_the_run_and_leaves_the_rest_stale(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            cdir = Path(tmp) / "json_opencite"
+            for dataset_id in ("ds000001", "ds000002", "ds000003"):
+                _seed(cdir, dataset_id)
+            started = datetime.now(UTC)
+            with self.assertLogs(cli.logger, "WARNING") as logs:
+                cli.run_find_mentions(_args(cdir, max_age_days=7), self.backend)
+            self.assertLess(datetime.now(UTC) - started, timedelta(seconds=30))
+            # One search, then nothing: every later one would wait as long.
+            self.assertEqual(len(self.openalex.searched), 1)
+            self.assertEqual(_state(cdir), {})
+            self.assertTrue(
+                any("2 dataset(s) not searched this run" in m for m in logs.output)
+            )
+
+    def test_refused_term_ends_the_search_for_the_remaining_terms(self) -> None:
+        # on-* is searched under its own id and its OpenNeuro source id; once
+        # the first is refused, the second is failed without a request.
+        result = self.backend.search(["on005964", "ds005964"])
+        self.assertTrue(result.refused)
+        self.assertEqual(result.failed_terms, ["on005964", "ds005964"])
+        self.assertEqual(self.openalex.searched, ["on005964"])
+
+    def test_write_failure_on_a_refused_dataset_still_stops(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            cdir = Path(tmp) / "json_opencite"
+            for dataset_id in ("ds000001", "ds000002"):
+                path = _seed(cdir, dataset_id)
+                # Read-only file: writing the merged JSON raises.
+                os.chmod(path, stat.S_IRUSR)
+            with (
+                self.assertLogs(cli.logger, "WARNING") as logs,
+                self.assertRaises(SystemExit),  # every write failed
+            ):
+                cli.run_find_mentions(_args(cdir, max_age_days=7), self.backend)
+            self.assertTrue(any("Failed to write" in m for m in logs.output))
+            # Without the stop, the second dataset would be searched too.
+            self.assertEqual(len(self.openalex.searched), 1)
+            self.assertTrue(
+                any("1 dataset(s) not searched this run" in m for m in logs.output)
+            )
+
+    def test_short_rate_limit_is_not_a_refusal(self) -> None:
+        self.openalex.retry_after = "0"
+        result = self.backend.search(["ds002718"])
+        self.assertFalse(result.refused)
+        self.assertEqual(result.failed_terms, ["ds002718"])
 
 
 @unittest.skipUnless(
