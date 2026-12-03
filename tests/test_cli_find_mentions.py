@@ -548,7 +548,7 @@ class ExhaustedBudgetTests(TestCase):
             self.assertEqual(len(self.openalex.searched), 1)
             self.assertEqual(_state(cdir), {})
             self.assertTrue(
-                any("2 dataset(s) left for the next run" in m for m in logs.output)
+                any("2 dataset(s) not searched this run" in m for m in logs.output)
             )
 
     def test_refused_term_ends_the_search_for_the_remaining_terms(self) -> None:
@@ -558,6 +558,25 @@ class ExhaustedBudgetTests(TestCase):
         self.assertTrue(result.refused)
         self.assertEqual(result.failed_terms, ["on005964", "ds005964"])
         self.assertEqual(self.openalex.searched, ["on005964"])
+
+    def test_write_failure_on_a_refused_dataset_still_stops(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            cdir = Path(tmp) / "json_opencite"
+            for dataset_id in ("ds000001", "ds000002"):
+                path = _seed(cdir, dataset_id)
+                # Read-only file: writing the merged JSON raises.
+                os.chmod(path, stat.S_IRUSR)
+            with (
+                self.assertLogs(cli.logger, "WARNING") as logs,
+                self.assertRaises(SystemExit),  # every write failed
+            ):
+                cli.run_find_mentions(_args(cdir, max_age_days=7), self.backend)
+            self.assertTrue(any("Failed to write" in m for m in logs.output))
+            # Without the stop, the second dataset would be searched too.
+            self.assertEqual(len(self.openalex.searched), 1)
+            self.assertTrue(
+                any("1 dataset(s) not searched this run" in m for m in logs.output)
+            )
 
     def test_short_rate_limit_is_not_a_refusal(self) -> None:
         self.openalex.retry_after = "0"

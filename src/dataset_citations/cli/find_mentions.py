@@ -177,6 +177,9 @@ def run_find_mentions(
             except OSError as e:
                 logger.error("Failed to write %s: %s", filepath, e)
                 write_failures += 1
+                if result.refused:
+                    stopped_with = _stop_after_refusal(len(dataset_ids) - position)
+                    break
                 continue
             if result.degraded:
                 # A rate-limited or timed-out term is logged and skipped inside
@@ -196,15 +199,7 @@ def run_find_mentions(
                     ",".join(result.failed_terms),
                 )
                 if result.refused:
-                    # Every later search would wait as long, so the rest of
-                    # this run's datasets stay stale and stalest-first takes
-                    # them up on the next run, as with --max-datasets.
-                    stopped_with = len(dataset_ids) - position
-                    logger.warning(
-                        "OpenAlex is refusing searches; stopping here, %d "
-                        "dataset(s) left for the next run",
-                        stopped_with,
-                    )
+                    stopped_with = _stop_after_refusal(len(dataset_ids) - position)
                     break
                 continue
             stamp_checked(mention_state, dataset_id)
@@ -237,6 +232,21 @@ def run_find_mentions(
     )
     if processed and write_failures == processed:
         raise SystemExit(2)
+
+
+def _stop_after_refusal(remaining: int) -> int:
+    """Log that the run stops on an OpenAlex refusal; return `remaining`.
+
+    Every later search would wait as long, so the rest of this run's datasets
+    stay stale and stalest-first takes them up on the next run, as with
+    --max-datasets.
+    """
+    logger.warning(
+        "OpenAlex is refusing searches; stopping here, %d dataset(s) not searched "
+        "this run",
+        remaining,
+    )
+    return remaining
 
 
 def main() -> None:

@@ -180,8 +180,9 @@ uv run dataset-citations-prune-mirrored \
 #     API key, so ~1,000 requests). A full pass over the corpus is ~1,979
 #     requests (~2.6 per dataset, so it scales with the corpus), i.e. ~2
 #     days of budget. An exhausted budget answers with a Retry-After that runs
-#     to 00:00 UTC; the search gives up on any request that takes over 120 s
-#     and leaves the remaining datasets for the next run, rather than letting
+#     to 00:00 UTC; the search gives up on a request that outlasts opencite's
+#     slowest legitimate one (about two minutes with its defaults) and leaves
+#     the remaining datasets for the next run, rather than letting
 #     opencite sleep until the job's timeout cancels it (2026-12-03). The
 #     7-day rolling window refreshes ~1/7 of the corpus per night (~280
 #     requests) and --max-datasets caps the cold-start pass so the first few

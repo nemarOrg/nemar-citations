@@ -56,12 +56,22 @@ class AccessionSearchResult:
 # the empty-page break below to make the loop always terminate.
 _MAX_PAGES = 50
 
-# The longest one OpenAlex request may take, including opencite's own waits on a
-# 429 Retry-After or a 5xx back-off. A normal search answers in under a second
-# and a per-second rate limit asks for a second or two; only an exhausted daily
-# budget asks for hours (49,746 s on 2026-12-03, which held the nightly job
-# until its timeout cancelled it).
-DEFAULT_REQUEST_DEADLINE_SECONDS = 120.0
+# Headroom over the slowest request opencite can make without a long 429 wait.
+_DEADLINE_MARGIN_SECONDS = 30.0
+
+
+def default_request_deadline(config: Config) -> float:
+    """The longest one OpenAlex request may take, opencite's own waits included.
+
+    Covers the slowest legitimate request: every attempt running to opencite's
+    timeout plus its largest back-off (1, 2, 4 s ... on a 5xx), with a margin
+    (126 s with opencite's defaults of 30 s and 3 attempts). A normal search
+    answers in under a second and a per-second rate limit asks for a second or
+    two; only an exhausted daily budget asks for hours (49,746 s on
+    2026-12-03, which held the nightly job until its timeout cancelled it).
+    """
+    attempts = max(config.max_retries, 1)
+    return attempts * (config.timeout + 2 ** (attempts - 1)) + _DEADLINE_MARGIN_SECONDS
 
 
 class _RequestDeadlineExceeded(Exception):
@@ -222,11 +232,15 @@ class AccessionSearchBackend:
         config: Config | None = None,
         *,
         max_results: int = 200,
-        request_deadline_seconds: float = DEFAULT_REQUEST_DEADLINE_SECONDS,
+        request_deadline_seconds: float | None = None,
     ) -> None:
         self._config = config or Config.from_env()
         self._max_results = max_results
-        self._request_deadline_seconds = request_deadline_seconds
+        self._request_deadline_seconds = (
+            request_deadline_seconds
+            if request_deadline_seconds is not None
+            else default_request_deadline(self._config)
+        )
 
     def search(self, terms: list[str]) -> AccessionSearchResult:
         """Return citations mentioning any of `terms`, plus the terms that failed.
