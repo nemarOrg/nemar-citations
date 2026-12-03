@@ -89,6 +89,23 @@ def test_network_low_confidence_excluded_from_bridges(tmp_path: Path):
     assert all(b["title"] != "Weak link" for b in bridges)
 
 
+def test_network_tolerates_null_title_and_author(tmp_path: Path):
+    citations_dir = tmp_path / "json_opencite"
+    out = tmp_path / "network"
+    # Upstream sources sometimes return a work with no title (JSON null);
+    # the 2026-12-03 nightly run died on one such citation.
+    _write(
+        citations_dir,
+        "ds_a",
+        [_cite(None, None, 0.9), _cite("benchmark survey", "Lee K", 0.8)],
+    )
+
+    generate_network(citations_dir, out)
+
+    pop = {r["dataset_id"]: r for r in _read_csv(out / "dataset_popularity.csv")}
+    assert pop["ds_a"]["high_conf_citations"] == "2"
+
+
 def test_themes_emit_themes_keyed_json_and_wordcloud(tmp_path: Path):
     citations_dir = tmp_path / "json_opencite"
     out = tmp_path / "themes"
