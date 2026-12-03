@@ -77,7 +77,10 @@ discover() {
   run uv run dataset-citations-discover \
     --source catalog \
     --output-file "$DATASETS_LIST" \
-    --no-catalog-cache
+    --no-catalog-cache || {
+    echo "ERROR: dataset-citations-discover failed (catalog unreachable); aborting." >&2
+    exit 2
+  }
 }
 
 retrieve_metadata() {

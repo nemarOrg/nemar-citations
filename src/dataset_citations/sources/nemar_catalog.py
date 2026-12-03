@@ -27,6 +27,11 @@ logger = logging.getLogger(__name__)
 CATALOG_URL = "https://api.nemar.org/datasets"
 DEFAULT_PAGE_SIZE = 200
 DEFAULT_TIMEOUT_SECONDS = 30.0
+# Waits before each retry of one page. The Worker behind api.nemar.org has
+# answered a share of requests with HTTP 500 ("Please try again") while the
+# same request succeeds moments later (2026-12-03: 11 of 20 failed), so a
+# page is retried on a 5xx, a 429, or a network error. About a minute in all.
+DEFAULT_RETRY_DELAYS: tuple[float, ...] = (2.0, 4.0, 8.0, 16.0, 32.0)
 
 
 @dataclass(frozen=True, slots=True)
@@ -76,38 +81,25 @@ def fetch_catalog(
     base_url: str = CATALOG_URL,
     page_size: int = DEFAULT_PAGE_SIZE,
     timeout: float = DEFAULT_TIMEOUT_SECONDS,
+    retry_delays: tuple[float, ...] = DEFAULT_RETRY_DELAYS,
 ) -> FetchResult[list[CatalogRow]]:
     """Paginate the catalog API until exhausted and return every parsed row.
 
     Stops when a page returns fewer entries than `page_size` (the API
-    convention). Returns `FetchError` on network failure, non-200 status,
-    or malformed payload; empty success is shape-legal but not observed
-    in production.
+    convention). A page that fails with a 5xx, a 429, or a network error is
+    retried after each delay in `retry_delays`; any other non-200 status
+    fails at once. Returns `FetchError` when a page still fails after the
+    last retry, on another non-200 status, or on a malformed payload; empty
+    success is shape-legal but not observed in production.
     """
     rows: list[CatalogRow] = []
     offset = 0
 
     while True:
-        try:
-            response = requests.get(
-                base_url,
-                params={"limit": page_size, "offset": offset},
-                timeout=timeout,
-            )
-        except requests.exceptions.RequestException as exc:
-            return FetchError(
-                reason="network",
-                detail=f"GET {base_url} offset={offset}: {exc}",
-            )
-
-        if response.status_code != 200:
-            return FetchError(
-                reason="other",
-                detail=(
-                    f"GET {base_url} offset={offset}: "
-                    f"HTTP {response.status_code} {response.text[:200]}"
-                ),
-            )
+        page_result = _get_page(base_url, page_size, offset, timeout, retry_delays)
+        if isinstance(page_result, FetchError):
+            return page_result
+        response = page_result
 
         try:
             payload = response.json()
@@ -158,6 +150,46 @@ def fetch_catalog(
         offset += page_size
 
     return FetchSuccess(rows)
+
+
+def _get_page(
+    base_url: str,
+    page_size: int,
+    offset: int,
+    timeout: float,
+    retry_delays: tuple[float, ...],
+) -> requests.Response | FetchError:
+    """GET one catalog page, retrying transient failures (see `fetch_catalog`)."""
+    retries = iter(retry_delays)
+    while True:
+        try:
+            response = requests.get(
+                base_url,
+                params={"limit": page_size, "offset": offset},
+                timeout=timeout,
+            )
+        except requests.exceptions.RequestException as exc:
+            failure = FetchError(
+                reason="network",
+                detail=f"GET {base_url} offset={offset}: {exc}",
+            )
+        else:
+            if response.status_code == 200:
+                return response
+            failure = FetchError(
+                reason="other",
+                detail=(
+                    f"GET {base_url} offset={offset}: "
+                    f"HTTP {response.status_code} {response.text[:200]}"
+                ),
+            )
+            if response.status_code != 429 and response.status_code < 500:
+                return failure
+        delay = next(retries, None)
+        if delay is None:
+            return failure
+        logger.warning("%s; retrying in %.0fs", failure.detail, delay)
+        time.sleep(delay)
 
 
 def filter_by_modality(
@@ -236,6 +268,7 @@ def get_or_fetch_catalog(
     max_age_seconds: int = 3600,
     base_url: str = CATALOG_URL,
     page_size: int = DEFAULT_PAGE_SIZE,
+    retry_delays: tuple[float, ...] = DEFAULT_RETRY_DELAYS,
 ) -> FetchResult[list[CatalogRow]]:
     """Convenience: return cached rows if fresh, otherwise fetch and cache.
 
@@ -249,7 +282,9 @@ def get_or_fetch_catalog(
             logger.info("loaded %d rows from catalog cache %s", len(cached), cache_path)
             return FetchSuccess(cached)
 
-    result = fetch_catalog(base_url=base_url, page_size=page_size)
+    result = fetch_catalog(
+        base_url=base_url, page_size=page_size, retry_delays=retry_delays
+    )
     if cache_path is not None and isinstance(result, FetchSuccess):
         try:
             save_catalog_cache(cache_path, result.value)
