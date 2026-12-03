@@ -16,10 +16,13 @@ name: Nightly Citations Pipeline
 # whole job. The App token is minted just before publishing, because an App
 # token expires after one hour and the pipeline can run longer.
 #
-# Runs on GitHub's CPU runners by default (an estimated 1.5 hours a night; the
-# pipeline only rescores and re-embeds what changed). Set the repository
-# variable PIPELINE_RUNNER to a self-hosted runner label to move it, for
-# example onto a GPU host; the script picks the device at run time.
+# Runs where the repository variable PIPELINE_RUNNER points: `hallu-gpu`, the
+# self-hosted runner on hallu (a systemd user service, gh-runner-nemar-citations),
+# because scoring on a GitHub CPU runner takes about 46 s a citation and the
+# first hosted run timed out in score-confidence. Unset, it falls back to
+# ubuntu-latest. The script picks the device at run time. On a self-hosted
+# runner the job keeps the claude CLI, its config, and the model cache in the
+# runner's own directories, never in the host user's home.
 #
 # Freshness state (`update`'s citations/.fetch_state.json and `find-mentions`'
 # citations/json_opencite/.mention_state.json) is tracked and commits with the
@@ -73,15 +76,28 @@ jobs:
         # Pinned: the judge parses the CLI's JSON output, so a CLI upgrade is
         # a deliberate change, like a judge-model change. --trust lets its
         # postinstall fetch the native binary; bun blocks it by default.
+        # BUN_INSTALL and CLAUDE_CONFIG_DIR keep the CLI and its state in
+        # the job's temp directory, out of a self-hosted runner user's home.
         run: |
+          export BUN_INSTALL="$RUNNER_TEMP/bun"
           bun install -g --trust @anthropic-ai/claude-code@2.1.331
-          echo "CLAUDE_BIN=$HOME/.bun/bin/claude" >> "$GITHUB_ENV"
-          "$HOME/.bun/bin/claude" --version
+          mkdir -p "$RUNNER_TEMP/claude-config"
+          {
+            echo "CLAUDE_BIN=$BUN_INSTALL/bin/claude"
+            echo "CLAUDE_CONFIG_DIR=$RUNNER_TEMP/claude-config"
+          } >> "$GITHUB_ENV"
+          "$BUN_INSTALL/bin/claude" --version
+
+      - name: Point the model cache at the runner's tool cache
+        # Persists across runs on a self-hosted runner without touching the
+        # host user's ~/.cache/huggingface (the cache step below would
+        # otherwise save that whole directory).
+        run: echo "HF_HOME=$RUNNER_TOOL_CACHE/huggingface" >> "$GITHUB_ENV"
 
       - name: Restore the sentence-transformer models
         uses: actions/cache@v4
         with:
-          path: ~/.cache/huggingface/hub
+          path: ${{ runner.tool_cache }}/huggingface/hub
           key: hf-hub-${{ hashFiles('uv.lock') }}
 
       - name: Run the pipeline
