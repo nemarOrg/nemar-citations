@@ -114,7 +114,8 @@ class NemarMetadataSource:
         Empty success (`FetchSuccess([])`) means the metadata file was parsed
         but contained no DOI-typed related_identifiers in our allow-list.
         That is distinct from `FetchError("not_found", ...)` (no metadata
-        file via either route).
+        file via either route). When path 1 failed transiently and GitHub then
+        finds no file, the transient error is returned, not `not_found`.
 
         Order of attempts:
           1. `data.nemar.org/<id>/metadata.json` (unless `prefer_data_api=False`).

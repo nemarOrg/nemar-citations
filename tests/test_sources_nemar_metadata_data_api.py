@@ -191,6 +191,12 @@ class DataApiServerErrors(TestCase):
         self.assertEqual(result.reason, "network")
         self.assertIn("HTTP 500", result.detail)
 
+    def test_github_404_after_a_429_keeps_the_rate_limit(self) -> None:
+        self.script((429, {"error": "rate limited"}), (404, GITHUB_404))
+        result = self.src.get_doi_references("nm000104")
+        assert isinstance(result, FetchError)
+        self.assertEqual(result.reason, "rate_limit")
+
     def test_github_404_after_a_data_api_404_is_not_found(self) -> None:
         self.script((404, {"error": "not found"}), (404, GITHUB_404))
         result = self.src.get_doi_references("nm000104")
