@@ -39,6 +39,11 @@ class AccessionSearchResult:
 
     citations: list[dict[str, Any]]
     failed_terms: list[str]
+    # True when OpenAlex did not answer a request within the backend's
+    # deadline. An exhausted daily budget answers 429 with a Retry-After that
+    # runs to 00:00 UTC, hours away, so every later search would wait the same:
+    # the caller should stop searching for this run.
+    refused: bool = False
 
     @property
     def degraded(self) -> bool:
@@ -50,6 +55,17 @@ class AccessionSearchResult:
 # searches return far fewer, but this caps a pathological term and pairs with
 # the empty-page break below to make the loop always terminate.
 _MAX_PAGES = 50
+
+# The longest one OpenAlex request may take, including opencite's own waits on a
+# 429 Retry-After or a 5xx back-off. A normal search answers in under a second
+# and a per-second rate limit asks for a second or two; only an exhausted daily
+# budget asks for hours (49,746 s on 2026-12-03, which held the nightly job
+# until its timeout cancelled it).
+DEFAULT_REQUEST_DEADLINE_SECONDS = 120.0
+
+
+class _RequestDeadlineExceeded(Exception):
+    """An OpenAlex request outlasted the backend's deadline."""
 
 
 def reconstruct_abstract(inverted: dict[str, list[int]] | None) -> str | None:
@@ -116,7 +132,9 @@ def work_to_citation(work: dict[str, Any], matched_accession: str) -> dict[str, 
     }
 
 
-async def _search_term(client: OpenAlexClient, term: str) -> list[dict[str, Any]]:
+async def _search_term(
+    client: OpenAlexClient, term: str, deadline: float
+) -> list[dict[str, Any]]:
     """Fully paginate OpenAlex `fulltext.search:term`, returning mapped hits.
 
     Pagination is decoupled from any result cap so the full hit set is collected
@@ -124,20 +142,27 @@ async def _search_term(client: OpenAlexClient, term: str) -> list[dict[str, Any]
     loop terminates on a falsy cursor, on an empty results page (OpenAlex index
     lag can return `results: []` with `next_cursor` still set), or at the
     `_MAX_PAGES` safety bound. A page that is not a JSON object raises
-    TypeError.
+    TypeError; a request that outlasts `deadline` seconds raises
+    `_RequestDeadlineExceeded`.
     """
     out: list[dict[str, Any]] = []
     cursor: str | None = "*"
     pages = 0
     while cursor and pages < _MAX_PAGES:
-        resp = await client.get(
-            "works",
-            params={
-                "filter": f"fulltext.search:{term}",
-                "per-page": 100,
-                "cursor": cursor,
-            },
-        )
+        try:
+            resp = await asyncio.wait_for(
+                client.get(
+                    "works",
+                    params={
+                        "filter": f"fulltext.search:{term}",
+                        "per-page": 100,
+                        "cursor": cursor,
+                    },
+                ),
+                timeout=deadline,
+            )
+        except TimeoutError as e:
+            raise _RequestDeadlineExceeded(term) from e
         data = resp.json()
         if not isinstance(data, dict):
             # An upstream contract break, not a transient failure, so it
@@ -192,9 +217,16 @@ class AccessionSearchBackend:
     # handling.
     _openalex_client_cls: ClassVar[type[OpenAlexClient]] = OpenAlexClient
 
-    def __init__(self, config: Config | None = None, *, max_results: int = 200) -> None:
+    def __init__(
+        self,
+        config: Config | None = None,
+        *,
+        max_results: int = 200,
+        request_deadline_seconds: float = DEFAULT_REQUEST_DEADLINE_SECONDS,
+    ) -> None:
         self._config = config or Config.from_env()
         self._max_results = max_results
+        self._request_deadline_seconds = request_deadline_seconds
 
     def search(self, terms: list[str]) -> AccessionSearchResult:
         """Return citations mentioning any of `terms`, plus the terms that failed.
@@ -205,18 +237,21 @@ class AccessionSearchBackend:
         this). Per-term failures are logged and skipped rather than raised, so
         one dead term still yields the others' hits; the failures are reported
         in `failed_terms` so the caller can tell a complete search from a
-        degraded one.
+        degraded one. A request that outlasts the deadline ends the search:
+        it and every term not yet searched are failed, and `refused` is set.
         """
         if not terms:
             return AccessionSearchResult(citations=[], failed_terms=[])
-        deduped, failed = asyncio.run(self._search_all(terms))
+        deduped, failed, refused = asyncio.run(self._search_all(terms))
         if self._max_results and len(deduped) > self._max_results:
             deduped = deduped[: self._max_results]
-        return AccessionSearchResult(citations=deduped, failed_terms=failed)
+        return AccessionSearchResult(
+            citations=deduped, failed_terms=failed, refused=refused
+        )
 
     async def _search_all(
         self, terms: list[str]
-    ) -> tuple[list[dict[str, Any]], list[str]]:
+    ) -> tuple[list[dict[str, Any]], list[str], bool]:
         hit_lists: list[list[dict[str, Any]]] = []
         failed: list[str] = []
         async with self._openalex_client_cls(self._config) as client:
@@ -224,10 +259,22 @@ class AccessionSearchBackend:
                 "opencite changed OpenAlexClient.__aenter__ return type; "
                 f"got {type(client).__name__}"
             )
-            for term in terms:
+            for i, term in enumerate(terms):
                 try:
-                    hit_lists.append(await _search_term(client, term))
+                    hit_lists.append(
+                        await _search_term(client, term, self._request_deadline_seconds)
+                    )
+                except _RequestDeadlineExceeded:
+                    logger.warning(
+                        "accession search for %s got no answer within %.0fs "
+                        "(OpenAlex is rate limiting for longer than a run can "
+                        "wait, as an exhausted daily budget does)",
+                        term,
+                        self._request_deadline_seconds,
+                    )
+                    failed.extend(terms[i:])
+                    return dedup_citations(hit_lists), failed, True
                 except (TimeoutError, OpenCiteError, httpx.HTTPError, OSError) as e:
                     logger.warning("accession search failed for %s: %s", term, e)
                     failed.append(term)
-        return dedup_citations(hit_lists), failed
+        return dedup_citations(hit_lists), failed, False

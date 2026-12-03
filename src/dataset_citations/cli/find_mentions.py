@@ -96,8 +96,8 @@ def run_find_mentions(
     # Rolling freshness gate (issue #197). A full pass over the corpus costs far
     # more OpenAlex requests than the daily credit budget allows (measured
     # 2026-07-03: ~2.6 requests per dataset, so ~1,979 for a 750-dataset corpus
-    # against a ~1,000-request daily budget), and an exhausted budget makes
-    # opencite sleep on a 24h Retry-After while holding the cron's flock.
+    # against a ~1,000-request daily budget), and an exhausted budget stops the
+    # run early (the backend's request deadline) with the rest left stale.
     # Refreshing only the stale slice each night keeps a run inside one day's
     # budget and still covers everything every --max-age-days.
     state_path = os.path.join(json_dir, _MENTION_STATE_FILENAME)
@@ -142,8 +142,9 @@ def run_find_mentions(
     write_failures = 0
     degraded = 0
     total_mentions = 0
+    stopped_with = 0
     try:
-        for dataset_id in dataset_ids:
+        for position, dataset_id in enumerate(dataset_ids, 1):
             filepath = os.path.join(json_dir, f"{dataset_id}_citations.json")
             if not os.path.isfile(filepath):
                 missing += 1
@@ -194,6 +195,17 @@ def run_find_mentions(
                     len(terms),
                     ",".join(result.failed_terms),
                 )
+                if result.refused:
+                    # Every later search would wait as long, so the rest of
+                    # this run's datasets stay stale and stalest-first takes
+                    # them up on the next run, as with --max-datasets.
+                    stopped_with = len(dataset_ids) - position
+                    logger.warning(
+                        "OpenAlex is refusing searches; stopping here, %d "
+                        "dataset(s) left for the next run",
+                        stopped_with,
+                    )
+                    break
                 continue
             stamp_checked(mention_state, dataset_id)
             logger.info(
@@ -212,7 +224,8 @@ def run_find_mentions(
 
     logger.info(
         "accession-mention run complete: %d processed, %d updated, %d mentions found, "
-        "%d no-terms, %d missing-json, %d write failures, %d degraded (will retry).",
+        "%d no-terms, %d missing-json, %d write failures, %d degraded (will retry), "
+        "%d not searched after OpenAlex refused.",
         processed,
         updated,
         total_mentions,
@@ -220,6 +233,7 @@ def run_find_mentions(
         missing,
         write_failures,
         degraded,
+        stopped_with,
     )
     if processed and write_failures == processed:
         raise SystemExit(2)
