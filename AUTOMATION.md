@@ -27,11 +27,21 @@ the `claude` session expired, then a fresh `gh auth login` moved the token into 
 The dashboard stayed frozen at 2026-11-19 while every run failed.
 Credentials now come only from repository secrets.
 
-A night only rescores and re-embeds what changed,
-so CPU torch should be fast enough: an estimated 1.5 hours against hallu's 17 minutes, to be confirmed by the first runs.
-To move the job onto a self-hosted runner (a GPU host, for example),
-set the repository variable `PIPELINE_RUNNER` to its label;
-the script picks `cuda`, `mps` or `cpu` at run time (`PIPELINE_DEVICE` overrides).
+The job runs on hallu's GPU through a self-hosted runner,
+not on a GitHub runner.
+The first run on GitHub's CPU runners (2026-12-02) fetched all 893 datasets in 77 minutes,
+then timed out in `score-confidence` at about 46 seconds a citation.
+The repository variable `PIPELINE_RUNNER` holds the runner label, `hallu-gpu`;
+unset, the job falls back to `ubuntu-latest`.
+The script picks `cuda`, `mps` or `cpu` at run time (`PIPELINE_DEVICE` overrides).
+
+The runner lives at `/mnt/local/actions-runner-citations` on hallu
+and runs as the systemd user service `gh-runner-nemar-citations` (lingering is on, so it survives logout and reboot).
+Check it with `systemctl --user status gh-runner-nemar-citations` on hallu,
+or `gh api repos/nemarOrg/nemar-citations/actions/runners`.
+Credentials still come only from repository secrets:
+the job keeps the `claude` CLI and its config in its temp directory and the models in the runner's tool cache,
+so it reads nothing from, and writes nothing to, the host user's own logins or caches.
 
 ## Setup
 
