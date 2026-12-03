@@ -15,6 +15,7 @@ from __future__ import annotations
 import argparse
 import logging
 import os
+import sys
 import time
 from datetime import UTC, datetime
 from pathlib import Path
@@ -24,6 +25,8 @@ import requests
 
 from dataset_citations.sources.models import FetchSuccess
 from dataset_citations.sources.nemar_catalog import (
+    CATALOG_URL,
+    DEFAULT_RETRY_DELAYS,
     CatalogRow,
     filter_by_modality,
     get_or_fetch_catalog,
@@ -174,15 +177,24 @@ def discover_via_catalog(
     cache_path: Path | None,
     target_modalities: list[str],
     max_age_seconds: int,
-) -> list[CatalogRow]:
-    """Return nm-* / on-* rows from the NEMAR catalog matching target modalities."""
+    base_url: str = CATALOG_URL,
+    retry_delays: tuple[float, ...] = DEFAULT_RETRY_DELAYS,
+) -> list[CatalogRow] | None:
+    """Return nm-* / on-* rows from the NEMAR catalog matching target modalities.
+
+    None when the catalog could not be fetched, so the caller can fail rather
+    than write an empty dataset list that looks like a quiet catalog.
+    """
     logger.info("Discovering datasets from api.nemar.org/datasets…")
     result = get_or_fetch_catalog(
-        cache_path=cache_path, max_age_seconds=max_age_seconds
+        cache_path=cache_path,
+        max_age_seconds=max_age_seconds,
+        base_url=base_url,
+        retry_delays=retry_delays,
     )
     if not isinstance(result, FetchSuccess):
         logger.error("Catalog fetch failed (%s): %s", result.reason, result.detail)
-        return []
+        return None
     rows = result.value
     logger.info("Catalog returned %d total rows.", len(rows))
     filtered = filter_by_modality(rows, target_modalities)
@@ -355,6 +367,10 @@ def main() -> None:
             target_modalities=TARGET_MODALITIES,
             max_age_seconds=args.catalog_cache_max_age,
         )
+        if catalog_rows is None:
+            # Writing no list (rather than an empty one) keeps a failed fetch
+            # from passing for a catalog with no datasets.
+            sys.exit(1)
         catalog_names = [r.dataset_id for r in catalog_rows]
         for r in catalog_rows:
             if r.source == "openneuro" and r.source_id:

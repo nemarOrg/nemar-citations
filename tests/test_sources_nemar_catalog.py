@@ -9,10 +9,13 @@ from __future__ import annotations
 
 import json
 import os
+import threading
 import time
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from unittest import TestCase, skipUnless
 
+from dataset_citations.cli.discover import discover_via_catalog
 from dataset_citations.sources.models import FetchError, FetchSuccess
 from dataset_citations.sources.nemar_catalog import (
     CatalogRow,
@@ -176,3 +179,98 @@ class LiveCatalogIntegration(TestCase):
     def test_bad_url_returns_fetch_error(self) -> None:
         result = fetch_catalog(base_url="https://api.nemar.org/does-not-exist")
         self.assertIsInstance(result, FetchError)
+
+
+# The body api.nemar.org returned with its HTTP 500s on 2026-12-03.
+WORKER_500 = {
+    "error": "Failed to retrieve datasets",
+    "details": "An internal error occurred while processing this request. "
+    "Please try again; if it persists, contact support.",
+}
+
+
+class _ScriptedCatalogHandler(BaseHTTPRequestHandler):
+    """Answers each GET with the next (status, body) in the server's script.
+
+    A real HTTP server, so `fetch_catalog` runs its whole request path; the
+    success body is a real catalog page captured from the live API.
+    """
+
+    def do_GET(self) -> None:
+        server = self.server
+        status, body = server.script.pop(0)  # type: ignore[attr-defined]
+        server.requests += 1  # type: ignore[attr-defined]
+        payload = json.dumps(body).encode()
+        self.send_response(status)
+        self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Length", str(len(payload)))
+        self.end_headers()
+        self.wfile.write(payload)
+
+    def log_message(self, *args: object) -> None:
+        pass
+
+
+class FetchRetryTests(TestCase):
+    """Retry of transient catalog failures, against a local HTTP server.
+
+    The Worker behind api.nemar.org answered about half of all requests with
+    HTTP 500 on 2026-12-03, and a single failed page used to end discovery.
+    """
+
+    def serve(self, script: list[tuple[int, dict]]) -> str:
+        server = ThreadingHTTPServer(("127.0.0.1", 0), _ScriptedCatalogHandler)
+        server.script = list(script)  # type: ignore[attr-defined]
+        server.requests = 0  # type: ignore[attr-defined]
+        thread = threading.Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+        self.addCleanup(thread.join)
+        self.addCleanup(server.server_close)
+        self.addCleanup(server.shutdown)
+        self.server = server
+        return f"http://127.0.0.1:{server.server_address[1]}/datasets"
+
+    def test_transient_500s_are_retried_until_the_page_loads(self) -> None:
+        page = load_page("page_offset0_limit5.json")
+        url = self.serve([(500, WORKER_500), (500, WORKER_500), (200, page)])
+        result = fetch_catalog(base_url=url, page_size=10, retry_delays=(0, 0, 0))
+        self.assertIsInstance(result, FetchSuccess)
+        assert isinstance(result, FetchSuccess)
+        self.assertEqual(len(result.value), len(page["datasets"]))
+        self.assertEqual(self.server.requests, 3)  # type: ignore[attr-defined]
+
+    def test_a_page_that_keeps_failing_returns_fetch_error(self) -> None:
+        url = self.serve([(500, WORKER_500)] * 3)
+        result = fetch_catalog(base_url=url, page_size=10, retry_delays=(0, 0))
+        self.assertIsInstance(result, FetchError)
+        assert isinstance(result, FetchError)
+        self.assertIn("HTTP 500", result.detail)
+        self.assertEqual(self.server.requests, 3)  # type: ignore[attr-defined]
+
+    def test_429_is_retried(self) -> None:
+        page = load_page("page_offset0_limit5.json")
+        url = self.serve([(429, {"error": "rate limited"}), (200, page)])
+        result = fetch_catalog(base_url=url, page_size=10, retry_delays=(0,))
+        self.assertIsInstance(result, FetchSuccess)
+
+    def test_client_error_fails_without_retrying(self) -> None:
+        url = self.serve([(404, {"error": "not found"})])
+        result = fetch_catalog(base_url=url, page_size=10, retry_delays=(0, 0, 0))
+        self.assertIsInstance(result, FetchError)
+        self.assertEqual(self.server.requests, 1)  # type: ignore[attr-defined]
+
+
+class DiscoverCatalogFailureTests(TestCase):
+    """`discover` must fail, not write an empty list, when the catalog is down."""
+
+    def test_unreachable_catalog_is_none_not_an_empty_list(self) -> None:
+        # Nothing listens on port 9 of the loopback address, so every attempt
+        # is a refused connection (a network error), retried and then given up.
+        rows = discover_via_catalog(
+            cache_path=None,
+            target_modalities=["eeg"],
+            max_age_seconds=0,
+            base_url="http://127.0.0.1:9/datasets",
+            retry_delays=(0,),
+        )
+        self.assertIsNone(rows)

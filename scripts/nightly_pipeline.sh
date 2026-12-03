@@ -46,7 +46,10 @@ echo "--- discover ---"
 uv run dataset-citations-discover \
   --source catalog \
   --output-file "$DATASETS_LIST" \
-  --no-catalog-cache
+  --no-catalog-cache || {
+  echo "ERROR: dataset-citations-discover failed (catalog unreachable); aborting." >&2
+  exit 2
+}
 
 # 2. Retrieve dataset metadata from GitHub (App token: 5,000 req/hr of its own).
 # Moved ahead of `update` in phase 4 (#88) so anchor adjudication has dataset
