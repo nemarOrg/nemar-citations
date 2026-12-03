@@ -61,7 +61,7 @@ def generate_network(citations_dir: Path, output_dir: Path):
                             paper_to_datasets[paper_key]["year"] = year
 
                     # Check for multi-dataset citations (simplified)
-                    title = citation.get("title", "").lower()
+                    title = (citation.get("title") or "").lower()
                     if any(
                         term in title
                         for term in ["multiple", "comparison", "benchmark", "survey"]
