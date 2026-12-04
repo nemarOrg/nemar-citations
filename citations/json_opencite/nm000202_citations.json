@@ -1,10 +1,10 @@
 {
   "dataset_id": "nm000202",
-  "num_citations": 2,
-  "date_last_updated": "2026-11-19T11:01:37.271161+00:00",
+  "num_citations": 5,
+  "date_last_updated": "2026-12-04T12:33:15.484735+00:00",
   "metadata": {
-    "total_cumulative_citations": 8,
-    "fetch_date": "2026-11-19T11:01:37.271161+00:00",
+    "total_cumulative_citations": 36,
+    "fetch_date": "2026-12-04T11:20:44.738819+00:00",
     "processing_version": "1.0",
     "fetch_status": "success",
     "anchor_count": 2,
@@ -79,9 +79,61 @@
       "visual stimulation"
     ],
     "methods_description": "EEG was recorded with a NeXus-32 amplifier (MindMedia/TMSi) at 128 Hz from 16 wet Ag/AgCl electrodes (10-20 layout) using OpenVibe, with a hardware common average reference and ground at FZ. In the training session, a Target alien was chosen randomly on each repetition: 8 Targets with 8 repetitions each gave 128 Target and 640 non-Target flashes. Each repetition consisted of 12 flashes of groups of 6 aliens (2 Target, 10 non-Target). The online session had three levels with different distractor configurations, counter-balanced across subjects.",
-    "funding": []
+    "funding": [],
+    "searched_accessions": [
+      "nm000202"
+    ],
+    "num_accession_mentions": 1,
+    "num_dataset_citations": 1,
+    "num_datapaper_citations": 4
   },
   "citation_details": [
+    {
+      "title": "Transfer Learning for the Riemannian Tangent Space: Applications to Brain-Computer Interfaces",
+      "author": "Alexandre Bleuzé, Jérémie Mattout, Marco Congedo",
+      "venue": "International Conference on Engineering and Emerging Technologies (ICEET)",
+      "year": 2021,
+      "url": "https://doi.org/10.1109/iceet53442.2021.9659607",
+      "cited_by": 19,
+      "abstract": "Transfer learning for training brain-computer interface (BCI) decoding algorithms is useful to reduce the calibration time, increase the accuracy, reduce the risk of overfitting and allow the application of machine learning methods that require a large amount of data, such as deep neuronal networks. In this article we propose a transfer learning method inspired by recent advances in Riemannian geometry. The method aligns vectors in the tangent space of a source and a target data set by means of Procrustes Analysis. We apply the method on a publicly available P300-BCI database. We show that using our method it is possible to transfer information reusing data from other subjects. The classification accuracy we obtain, as compared to the state of art, shows a clear transmission of information using the transfer learning method.",
+      "doi": "10.1109/iceet53442.2021.9659607",
+      "pmid": null,
+      "openalex_id": "W4200631478",
+      "source_doi": "10.5281/zenodo.2649006",
+      "source_relation": "IsDerivedFrom",
+      "discovery_backend": "opencite",
+      "confidence_scoring": {
+        "confidence_score": 0.49907921522855764,
+        "similarity_score": 0.4321032166481018,
+        "citation_text_length": 1089,
+        "dataset_text_length": 2314,
+        "scoring_method": "sentence_transformers",
+        "model_used": "Qwen/Qwen3-Embedding-0.6B"
+      }
+    },
+    {
+      "title": "The Riemannian Means Field Classifier for EEG-Based BCI Data",
+      "author": "Anton Andreev, Grégoire Cattan, Marco Congedo",
+      "venue": "Sensors",
+      "year": 2025,
+      "url": "https://doi.org/10.3390/s25072305",
+      "cited_by": 9,
+      "abstract": ": A substantial amount of research has demonstrated the robustness and accuracy of the Riemannian minimum distance to mean (MDM) classifier for all kinds of EEG-based brain–computer interfaces (BCIs). This classifier is simple, fully deterministic, robust to noise, computationally efficient, and prone to transfer learning. Its training is very simple, requiring just the computation of a geometric mean of a symmetric positive-definite (SPD) matrix per class. We propose an improvement of the MDM involving a number of power means of SPD matrices instead of the sole geometric mean. By the analysis of 20 public databases, 10 for the motor-imagery BCI paradigm and 10 for the P300 BCI paradigm, comprising 587 individuals in total, we show that the proposed classifier clearly outperforms the MDM, approaching the state-of-the art in terms of performance while retaining the simplicity and the deterministic behavior. In order to promote reproducible research, our code will be released as open sou",
+      "doi": "10.3390/s25072305",
+      "pmid": "40218817",
+      "openalex_id": "W4409210927",
+      "source_doi": "10.5281/zenodo.2649006",
+      "source_relation": "IsDerivedFrom",
+      "discovery_backend": "opencite",
+      "confidence_scoring": {
+        "confidence_score": 0.5486808250844479,
+        "similarity_score": 0.47504833340644836,
+        "citation_text_length": 1151,
+        "dataset_text_length": 2314,
+        "scoring_method": "sentence_transformers",
+        "model_used": "Qwen/Qwen3-Embedding-0.6B"
+      }
+    },
     {
       "title": "Spike-Representation of EEG Signals for Performance Enhancement of Brain-Computer Interfaces",
       "author": "Sai Kalyan Ranga Singanamalla, Chin‐Teng Lin",
@@ -112,7 +164,7 @@
       "year": 2022,
       "url": "n/a",
       "cited_by": 1,
-      "abstract": null,
+      "abstract": "In the field of Brain-computer interfaces (BCI), the majority of studies often rely on electroencephalography (EEG) over invasive methods despite the influence of noise and insufficient spatial resolution due to EEG's simplicity for practical usage. However, with EEG being an accumulation of spiking neural activity, reverse engineering it to a spiking version could establish new directions in improving BCI systems, which is the focus of this thesis. Spiking neural network (SNN) communicates via spikes and is a suitable model to study the spiking aspect of EEG-based BCI systems. Electroencephalography recordings are often time consuming, and artifacts cause further rejection of these recorded samples. To overcome this, a few studies have developed generative models based on deep neural network (DNN) to create artificial EEG samples, but these models still require a huge number of samples which is counter-intuitive. Therefore, in this study, an SNN-based method was developed that can rec",
       "doi": null,
       "pmid": null,
       "openalex_id": "W7216872477",
@@ -120,9 +172,34 @@
       "source_relation": "IsDerivedFrom",
       "discovery_backend": "opencite",
       "confidence_scoring": {
-        "confidence_score": 0.46850109547376634,
-        "similarity_score": 0.4461915194988251,
-        "citation_text_length": 192,
+        "confidence_score": 0.4785684362053872,
+        "similarity_score": 0.4143449664115906,
+        "citation_text_length": 1204,
+        "dataset_text_length": 2314,
+        "scoring_method": "sentence_transformers",
+        "model_used": "Qwen/Qwen3-Embedding-0.6B"
+      }
+    },
+    {
+      "title": "MicroRNA-132-Dependent Post-Transcriptional Regulation of Clock Entrainment Physiology Via Modulation of Chromatin Remodeling and Translational Control Gene Targets",
+      "author": "Matías Alvarez-Saavedra",
+      "venue": "uO Research (University of Ottawa)",
+      "year": 2010,
+      "url": "https://doi.org/10.20381/ruor-19405",
+      "cited_by": 0,
+      "abstract": "Mammalian circadian rhythms of behaviour are synchronized to external time by daily resetting of the master pacemaker, the suprachiasmatic nucleus (SCN), in response to light, in a process known as light-induced clock entrainment. microRNA-132 (miR-132) is induced by light within the SCN via a MAPK-CREB-dependent mechanism and has the capacity to attenuate the entraining effects of light. However, the identity of the genes that miR-132 regulates and their roles in the light-entrainment process have not yet been characterized. This thesis describes that 2 gene clusters involved in chromatin remodeling (i.e. Mecp2, Ep300, Jarid1a) and translational control (i.e. Btg2, Paip2a) are under the regulation of miR-132 in the SCN and coordinated regulation of these genes underlies miR132-dependent modulation of mPeriod1 (mPer1) and mPeriod2 (mPer2) and the light-entrainment process. I find that the Period genes are bound and transcriptionally modulated by MeCP2. In addition, Paip2a acts as a repressor of Period translation. This work further proposes that miR-132 is enriched for chromatin and translation-associated target genes-and, thus, miR-132 is an important orchestrator of chromatin remodeling and protein translation within the SCN clock, thereby fine-tuning clock entrainment.",
+      "doi": "10.20381/ruor-19405",
+      "pmid": null,
+      "openalex_id": "W2583202968",
+      "source_doi": null,
+      "source_relation": null,
+      "discovery_backend": "openalex",
+      "discovery_method": "accession_mention",
+      "matched_accession": "nm000202",
+      "confidence_scoring": {
+        "confidence_score": 0.235815766453743,
+        "similarity_score": 0.2143779695034027,
+        "citation_text_length": 1552,
         "dataset_text_length": 2314,
         "scoring_method": "sentence_transformers",
         "model_used": "Qwen/Qwen3-Embedding-0.6B"
@@ -131,18 +208,18 @@
   ],
   "confidence_scoring": {
     "model_used": "Qwen/Qwen3-Embedding-0.6B",
-    "scoring_date": "2026-11-19T11:10:54.889914+00:00",
+    "scoring_date": "2026-12-04T12:41:23.342227+00:00",
     "dataset_text_length": 2314,
-    "num_citations_scored": 2,
+    "num_citations_scored": 5,
     "summary_stats": {
-      "mean_confidence": 0.5429730404913425,
-      "median_confidence": 0.5429730404913425,
-      "std_confidence": 0.07447194501757623,
-      "min_confidence": 0.46850109547376634,
+      "mean_confidence": 0.4759178456962109,
+      "median_confidence": 0.49907921522855764,
+      "std_confidence": 0.129241530165993,
+      "min_confidence": 0.235815766453743,
       "max_confidence": 0.6174449855089188,
       "high_confidence_count": 0,
-      "medium_confidence_count": 2,
-      "low_confidence_count": 0
+      "medium_confidence_count": 4,
+      "low_confidence_count": 1
     }
   }
 }

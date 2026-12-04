@@ -1,10 +1,10 @@
 {
   "dataset_id": "nm000260",
-  "num_citations": 2,
-  "date_last_updated": "2026-11-18T11:12:29.100937+00:00",
+  "num_citations": 5,
+  "date_last_updated": "2026-12-04T12:33:32.921030+00:00",
   "metadata": {
-    "total_cumulative_citations": 8,
-    "fetch_date": "2026-11-18T11:12:29.100937+00:00",
+    "total_cumulative_citations": 36,
+    "fetch_date": "2026-12-04T11:26:28.774681+00:00",
     "processing_version": "1.0",
     "fetch_status": "success",
     "anchor_count": 2,
@@ -52,9 +52,61 @@
       "Brain Invaders"
     ],
     "methods_description": "EEG was recorded from 16 wet Ag/AgCl electrodes with a NeXus-32 amplifier (MindMedia/TMSi) at 128 Hz, using OpenVibe and a hardware common average reference. Each subject completed a training session (8 Targets, 8 repetitions each, 128 Target and 640 non-Target flashes) and an online session with three levels of distractor configuration. Stimuli were 36 aliens flashing in 12 groups of 6, with a 1:5 Target to non-Target ratio.",
-    "funding": []
+    "funding": [],
+    "searched_accessions": [
+      "nm000260"
+    ],
+    "num_accession_mentions": 1,
+    "num_dataset_citations": 1,
+    "num_datapaper_citations": 4
   },
   "citation_details": [
+    {
+      "title": "Transfer Learning for the Riemannian Tangent Space: Applications to Brain-Computer Interfaces",
+      "author": "Alexandre Bleuzé, Jérémie Mattout, Marco Congedo",
+      "venue": "International Conference on Engineering and Emerging Technologies (ICEET)",
+      "year": 2021,
+      "url": "https://doi.org/10.1109/iceet53442.2021.9659607",
+      "cited_by": 19,
+      "abstract": "Transfer learning for training brain-computer interface (BCI) decoding algorithms is useful to reduce the calibration time, increase the accuracy, reduce the risk of overfitting and allow the application of machine learning methods that require a large amount of data, such as deep neuronal networks. In this article we propose a transfer learning method inspired by recent advances in Riemannian geometry. The method aligns vectors in the tangent space of a source and a target data set by means of Procrustes Analysis. We apply the method on a publicly available P300-BCI database. We show that using our method it is possible to transfer information reusing data from other subjects. The classification accuracy we obtain, as compared to the state of art, shows a clear transmission of information using the transfer learning method.",
+      "doi": "10.1109/iceet53442.2021.9659607",
+      "pmid": null,
+      "openalex_id": "W4200631478",
+      "source_doi": "10.5281/zenodo.2649006",
+      "source_relation": "IsDerivedFrom",
+      "discovery_backend": "opencite",
+      "confidence_scoring": {
+        "confidence_score": 0.4768662840127946,
+        "similarity_score": 0.41287124156951904,
+        "citation_text_length": 1089,
+        "dataset_text_length": 2424,
+        "scoring_method": "sentence_transformers",
+        "model_used": "Qwen/Qwen3-Embedding-0.6B"
+      }
+    },
+    {
+      "title": "The Riemannian Means Field Classifier for EEG-Based BCI Data",
+      "author": "Anton Andreev, Grégoire Cattan, Marco Congedo",
+      "venue": "Sensors",
+      "year": 2025,
+      "url": "https://doi.org/10.3390/s25072305",
+      "cited_by": 9,
+      "abstract": ": A substantial amount of research has demonstrated the robustness and accuracy of the Riemannian minimum distance to mean (MDM) classifier for all kinds of EEG-based brain–computer interfaces (BCIs). This classifier is simple, fully deterministic, robust to noise, computationally efficient, and prone to transfer learning. Its training is very simple, requiring just the computation of a geometric mean of a symmetric positive-definite (SPD) matrix per class. We propose an improvement of the MDM involving a number of power means of SPD matrices instead of the sole geometric mean. By the analysis of 20 public databases, 10 for the motor-imagery BCI paradigm and 10 for the P300 BCI paradigm, comprising 587 individuals in total, we show that the proposed classifier clearly outperforms the MDM, approaching the state-of-the art in terms of performance while retaining the simplicity and the deterministic behavior. In order to promote reproducible research, our code will be released as open sou",
+      "doi": "10.3390/s25072305",
+      "pmid": "40218817",
+      "openalex_id": "W4409210927",
+      "source_doi": "10.5281/zenodo.2649006",
+      "source_relation": "IsDerivedFrom",
+      "discovery_backend": "opencite",
+      "confidence_scoring": {
+        "confidence_score": 0.5779961541295052,
+        "similarity_score": 0.5004295706748962,
+        "citation_text_length": 1151,
+        "dataset_text_length": 2424,
+        "scoring_method": "sentence_transformers",
+        "model_used": "Qwen/Qwen3-Embedding-0.6B"
+      }
+    },
     {
       "title": "Spike-Representation of EEG Signals for Performance Enhancement of Brain-Computer Interfaces",
       "author": "Sai Kalyan Ranga Singanamalla, Chin‐Teng Lin",
@@ -85,7 +137,7 @@
       "year": 2022,
       "url": "n/a",
       "cited_by": 1,
-      "abstract": null,
+      "abstract": "In the field of Brain-computer interfaces (BCI), the majority of studies often rely on electroencephalography (EEG) over invasive methods despite the influence of noise and insufficient spatial resolution due to EEG's simplicity for practical usage. However, with EEG being an accumulation of spiking neural activity, reverse engineering it to a spiking version could establish new directions in improving BCI systems, which is the focus of this thesis. Spiking neural network (SNN) communicates via spikes and is a suitable model to study the spiking aspect of EEG-based BCI systems. Electroencephalography recordings are often time consuming, and artifacts cause further rejection of these recorded samples. To overcome this, a few studies have developed generative models based on deep neural network (DNN) to create artificial EEG samples, but these models still require a huge number of samples which is counter-intuitive. Therefore, in this study, an SNN-based method was developed that can rec",
       "doi": null,
       "pmid": null,
       "openalex_id": "W7216872477",
@@ -93,9 +145,34 @@
       "source_relation": "IsDerivedFrom",
       "discovery_backend": "opencite",
       "confidence_scoring": {
-        "confidence_score": 0.4675510883331299,
-        "similarity_score": 0.44528675079345703,
-        "citation_text_length": 192,
+        "confidence_score": 0.5069777521491051,
+        "similarity_score": 0.4389417767524719,
+        "citation_text_length": 1204,
+        "dataset_text_length": 2424,
+        "scoring_method": "sentence_transformers",
+        "model_used": "Qwen/Qwen3-Embedding-0.6B"
+      }
+    },
+    {
+      "title": "Clinical Heterogeneity Associated with MYO7A Variants Relies on Affected Domains",
+      "author": "Sun Young Joo, Gina Na, Jung Ah Kim, Jee Eun Yoo, Da Hye Kim, Se Jin Kim, Seung Hyun Jang, Seyoung Yu, Hye‐Youn Kim, Jae Young Choi, Heon Yung Gee, Jinsei Jung",
+      "venue": "Biomedicines",
+      "year": 2022,
+      "url": "https://doi.org/10.3390/biomedicines10040798",
+      "cited_by": 19,
+      "abstract": "Autosomal dominant hearing loss (ADHL) manifests as an adult-onset disease or a progressive disease. MYO7A variants are associated with DFNA11, a subtype of ADHL. Here, we examined the role and genotype-phenotype correlation of MYO7A in ADHL. Enrolled families suspected of having post-lingual sensorineural hearing loss were selected for exome sequencing. Mutational alleles in MYO7A were identified according to ACMG guidelines. Segregation analysis was performed to examine whether pathogenic variants segregated with affected status of families. All identified pathogenic variants were evaluated for a phenotype-genotype correlation. MYO7A variants were detected in 4.7% of post-lingual families, and 12 of 14 families were multiplex. Five potentially pathogenic missense variants were identified. Fourteen variants causing autosomal dominant deafness were clustered in motor and MyTH4 domains of MYO7A protein. Missense variants in the motor domain caused late onset of hearing loss with ascending tendency. A severe audiological phenotype was apparent in individuals carrying tail domain variants. We report two new pathogenic variants responsible for DFNA11 in the Korean ADHL population. Dominant pathogenic variants of MYO7A occur frequently in motor and MyTH4 domains. Audiological differences among individuals correspond to specific domains which contain the variants. Therefore, appropriate rehabilitation is needed, particularly for patients with late-onset familial hearing loss.",
+      "doi": "10.3390/biomedicines10040798",
+      "pmid": "35453549",
+      "openalex_id": "W4221080797",
+      "source_doi": null,
+      "source_relation": null,
+      "discovery_backend": "openalex",
+      "discovery_method": "accession_mention",
+      "matched_accession": "nm000260",
+      "confidence_scoring": {
+        "confidence_score": 0.11683632887899877,
+        "similarity_score": 0.10115699470043182,
+        "citation_text_length": 1784,
         "dataset_text_length": 2424,
         "scoring_method": "sentence_transformers",
         "model_used": "Qwen/Qwen3-Embedding-0.6B"
@@ -104,18 +181,18 @@
   ],
   "confidence_scoring": {
     "model_used": "Qwen/Qwen3-Embedding-0.6B",
-    "scoring_date": "2026-11-18T12:19:11.763593+00:00",
+    "scoring_date": "2026-12-04T12:45:02.621683+00:00",
     "dataset_text_length": 2424,
-    "num_citations_scored": 2,
+    "num_citations_scored": 5,
     "summary_stats": {
-      "mean_confidence": 0.5462249413132668,
-      "median_confidence": 0.5462249413132668,
-      "std_confidence": 0.07867385298013688,
-      "min_confidence": 0.4675510883331299,
+      "mean_confidence": 0.46071506269276147,
+      "median_confidence": 0.5069777521491051,
+      "std_confidence": 0.17964678348699986,
+      "min_confidence": 0.11683632887899877,
       "max_confidence": 0.6248987942934037,
       "high_confidence_count": 0,
-      "medium_confidence_count": 2,
-      "low_confidence_count": 0
+      "medium_confidence_count": 4,
+      "low_confidence_count": 1
     }
   }
 }

@@ -1,10 +1,10 @@
 {
   "dataset_id": "nm000324",
-  "num_citations": 5,
-  "date_last_updated": "2026-11-18T11:18:10.306943+00:00",
+  "num_citations": 8,
+  "date_last_updated": "2026-12-04T12:34:02.761553+00:00",
   "metadata": {
-    "total_cumulative_citations": 10,
-    "fetch_date": "2026-11-18T11:18:10.306943+00:00",
+    "total_cumulative_citations": 13,
+    "fetch_date": "2026-12-04T11:32:18.465150+00:00",
     "processing_version": "1.0",
     "fetch_status": "success",
     "anchor_count": 3,
@@ -93,7 +93,13 @@
       "Electroencephalography"
     ],
     "methods_description": "EEG was recorded at 250 Hz with a Brain Products actiCHamp Plus amplifier and actiCAP snap active gel electrodes (31 EEG channels, 4 EOG, plus accelerometer and audio cue channels), referenced to Cz. Participants performed self-paced reach-and-grasp movements toward one of four cups, with audio cues marking the start and end of each trial. Each session comprised 5 runs.",
-    "funding": []
+    "funding": [],
+    "searched_accessions": [
+      "nm000324"
+    ],
+    "num_accession_mentions": 1,
+    "num_dataset_citations": 1,
+    "num_datapaper_citations": 7
   },
   "citation_details": [
     {
@@ -102,7 +108,7 @@
       "venue": "Scientific Data",
       "year": 2026,
       "url": "https://doi.org/10.1038/s41597-026-07019-3",
-      "cited_by": 4,
+      "cited_by": 5,
       "abstract": "Tissue motions within body segments, such as the relative movements of muscles, fascia, and bone, remain largely unexplored despite their relevance to movement dysfunction, force transmission, and motor skill. Here, we present a time-synchronized multimodal dataset that bridges this gap by capturing both internal tissue dynamics and conventional biomechanical measurements during arm reaching. Thirty-six participants across three expertise levels (world-class athletes, regional athletes, and untrained individuals) performed slow, rhythmic reaching movements while we recorded data using B-mode ultrasound imaging, motion capture, electromyography, and accelerometry. The dataset includes processed signals, derived parameters (segmented reach events, tissue boundary motion, arm kinematics, tremor events, and muscle activation levels), and metadata. Notably, using the DUSTrack point-tracking workflow, we provide trajectories for 11 points across approximately 300,000 ultrasound frames from t",
       "doi": "10.1038/s41597-026-07019-3",
       "pmid": "41851191",
@@ -137,6 +143,52 @@
         "confidence_score": 0.6117426896095277,
         "similarity_score": 0.5296473503112793,
         "citation_text_length": 1289,
+        "dataset_text_length": 2331,
+        "scoring_method": "sentence_transformers",
+        "model_used": "Qwen/Qwen3-Embedding-0.6B"
+      }
+    },
+    {
+      "title": "Yakubovich’s Stripe algorithm for adaptive EEG classification: accuracy of history replay without storing the history",
+      "author": "Nadezhda Shanarova, Mikhail Lipkovich",
+      "venue": "Cybernetics and Physics",
+      "year": 2026,
+      "url": "https://doi.org/10.35470/2226-4116-2026-15-3-314-323",
+      "cited_by": 0,
+      "abstract": "Adaptive electroencephalography (EEG) classifiers are updated as labeled trials arrive. We evaluate linear and kernel variants of Yakubovich’s Stripe algorithm on brain–computer interface (BCI) Competition II and across sessions in Freewill. Linear Stripe-L accumulates labeled history through the normal equations without storing individual examples. On Freewill (n = 21), adaptive Stripe-L reduces mean error from 47.62% for single-step hinge stochastic gradient descent (SGD) to 39.89% (pHolm = 0.0005); full SGD replay reaches 39.66% (95% confidence interval of the difference within ±2.1 percentage points). Additional fixed-system sweeps do not reduce mean error. These results support access to labeled history as an explanation for the advantage over single-step SGD. Sharing a second-moment matrix across four classes gives Stripe-L a history-independent numeric state of 120.44 MB at 3875 features. Full SGD replay uses less state for the observed short histories. Linear and radial basis f",
+      "doi": "10.35470/2226-4116-2026-15-3-314-323",
+      "pmid": null,
+      "openalex_id": "W7242014587",
+      "source_doi": "10.1038/s41597-025-06039-9",
+      "source_relation": "IsDerivedFrom",
+      "discovery_backend": "opencite",
+      "confidence_scoring": {
+        "confidence_score": 0.5055007866024972,
+        "similarity_score": 0.4376630187034607,
+        "citation_text_length": 1216,
+        "dataset_text_length": 2331,
+        "scoring_method": "sentence_transformers",
+        "model_used": "Qwen/Qwen3-Embedding-0.6B"
+      }
+    },
+    {
+      "title": "NeuroMotion: Aligning EEG to Discrete Motion Primitives for Continuous Motion Decoding",
+      "author": "Yi Liu, Qi Zhang, Haolin Li, L. Yuan, Lei Zhu, Heng Tao Shen",
+      "venue": "arXiv",
+      "year": 2026,
+      "url": "https://doi.org/10.48550/arxiv.2611.30817",
+      "cited_by": 0,
+      "abstract": "EEG-to-motion decoding remains challenging because noisy scalp EEG is difficult to map directly to continuous kinematics. We present NeuroMotion, a framework that aligns EEG representations to discrete motion primitives for continuous motion decoding across heterogeneous paradigms, including full-body free movement, lower-limb treadmill locomotion, and upper-limb freewill reaching and grasping. A VQ-based motion prior discretizes continuous motion into reusable primitives that serve as both alignment prototypes and intermediate prediction targets. Prototypical and supervised contrastive objectives align EEG embeddings to motion-derived prototypes and organize them according to primitive assignments. An E2M Transformer predicts motion-code sequences from the learned EEG representations, while a final geometric refinement stage improves continuous trajectory reconstruction through motion-level training. Under a last-session test protocol, NeuroMotion achieves the best mean reconstruction",
+      "doi": "10.48550/arxiv.2611.30817",
+      "pmid": null,
+      "openalex_id": "W7239344477",
+      "source_doi": "10.1038/s41597-025-06039-9",
+      "source_relation": "IsDerivedFrom",
+      "discovery_backend": "opencite",
+      "confidence_scoring": {
+        "confidence_score": 0.6321609431505204,
+        "similarity_score": 0.5473254919052124,
+        "citation_text_length": 1190,
         "dataset_text_length": 2331,
         "scoring_method": "sentence_transformers",
         "model_used": "Qwen/Qwen3-Embedding-0.6B"
@@ -194,7 +246,7 @@
       "venue": "Scientific Data",
       "year": 2025,
       "url": "https://doi.org/10.1038/s41597-025-06039-9",
-      "cited_by": 4,
+      "cited_by": 6,
       "abstract": "Brain machine interfaces (BMIs) offer great potential to improve the quality of life for individuals with neurological disorders or severe motor impairments. Among various neural recording modalities, electroencephalogram (EEG) is particularly favorable for BMIs due to its noninvasive nature, portability, and high temporal resolution. Existing EEG datasets for BMIs are often limited to experimental settings that fail to address subjects' freewill in decision making. We present a large EEG dataset, containing a total of 6808 trials, recorded from 23 healthy young adults (eight females and 15 males with an age range from 18 to 24 years) while performing reaching and grasping tasks, where the target object is freely chosen at their desired pace according to their own will. This EEG dataset provides a realistic representation of reaching and grasping movement, making it useful for developing practical BMIs.",
       "doi": "10.1038/s41597-025-06039-9",
       "pmid": "41203630",
@@ -210,22 +262,47 @@
         "scoring_method": "sentence_transformers",
         "model_used": "Qwen/Qwen3-Embedding-0.6B"
       }
+    },
+    {
+      "title": "Natural Selection on the Erythrocyte Surface",
+      "author": "Jake Baum, Ryk H. Ward, David J. Conway",
+      "venue": "Molecular Biology and Evolution",
+      "year": 2002,
+      "url": "https://doi.org/10.1093/oxfordjournals.molbev.a004075",
+      "cited_by": 152,
+      "abstract": "Surface glycoproteins are principal receptors used by pathogens to invade target cells. It has been suggested that mammalian erythrocyte surface glycoproteins function as decoy receptors attracting pathogens to the anucleated erythrocyte and away from their target tissues. Glycophorin A (GYPA) is solely expressed on the erythrocyte surface where it is the most abundant sialoglycoprotein, although its function is unknown. The pathogen decoy hypothesis may be relevant here, as GYPA has been shown in vitro to bind numerous viruses and bacteria, which do not infect erythrocytes. However, it is also a receptor for erythrocyte invasion by the malarial parasite Plasmodium falciparum. Analyses of gypa sequence variation among six higher primates and within a human population show that there is a large excess of replacement (nonsynonymous) substitutions along each primate lineage (particularly on exons 2-4 encoding the extracellular glycosylated domain of GYPA) and a significant excess of polymorphisms in exon 2 (encoding the terminal portion of the extracellular domain) within humans. These two signatures suggest that there has been exceptionally strong positive selection on this receptor driving GYPA divergence during primate evolution and balancing selection maintaining allelic variation within human populations. The pathogen decoy hypothesis alone is adequate to explain both these signatures of between-species and within-species diversifying selection. This has implications for understanding the functions of erythrocyte surface components and their roles in health and disease.",
+      "doi": "10.1093/oxfordjournals.molbev.a004075",
+      "pmid": "11861881",
+      "openalex_id": "W2101903836",
+      "source_doi": null,
+      "source_relation": null,
+      "discovery_backend": "openalex",
+      "discovery_method": "accession_mention",
+      "matched_accession": "nm000324",
+      "confidence_scoring": {
+        "confidence_score": 0.1656576246023178,
+        "similarity_score": 0.15059784054756165,
+        "citation_text_length": 1653,
+        "dataset_text_length": 2331,
+        "scoring_method": "sentence_transformers",
+        "model_used": "Qwen/Qwen3-Embedding-0.6B"
+      }
     }
   ],
   "confidence_scoring": {
     "model_used": "Qwen/Qwen3-Embedding-0.6B",
-    "scoring_date": "2026-11-18T12:21:04.906230+00:00",
+    "scoring_date": "2026-12-04T12:48:02.904894+00:00",
     "dataset_text_length": 2331,
-    "num_citations_scored": 5,
+    "num_citations_scored": 8,
     "summary_stats": {
-      "mean_confidence": 0.6216681128740312,
-      "median_confidence": 0.6117426896095277,
-      "std_confidence": 0.12921841192546984,
-      "min_confidence": 0.43315267503261573,
+      "mean_confidence": 0.5514574898406864,
+      "median_confidence": 0.5931700578331949,
+      "std_confidence": 0.18220910028143256,
+      "min_confidence": 0.1656576246023178,
       "max_confidence": 0.8324488717317583,
       "high_confidence_count": 1,
-      "medium_confidence_count": 4,
-      "low_confidence_count": 0
+      "medium_confidence_count": 6,
+      "low_confidence_count": 1
     }
   }
 }

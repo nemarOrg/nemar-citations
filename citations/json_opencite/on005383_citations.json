@@ -1,10 +1,10 @@
 {
   "dataset_id": "on005383",
   "num_citations": 6,
-  "date_last_updated": "2026-11-18T11:57:43.089357+00:00",
+  "date_last_updated": "2026-12-04T12:15:30.278066+00:00",
   "metadata": {
-    "total_cumulative_citations": 27,
-    "fetch_date": "2026-11-18T11:57:43.089357+00:00",
+    "total_cumulative_citations": 31,
+    "fetch_date": "2026-12-04T12:15:30.278066+00:00",
     "processing_version": "1.0",
     "fetch_status": "success",
     "anchor_count": 1,
@@ -48,15 +48,32 @@
         "funder_name": "National Natural Science Foundation of China",
         "award_number": "82202290"
       }
-    ],
-    "searched_accessions": [
-      "on005383"
-    ],
-    "num_accession_mentions": 0,
-    "num_dataset_citations": 6,
-    "num_datapaper_citations": 0
+    ]
   },
   "citation_details": [
+    {
+      "title": "SingLEM: Single-Channel Large EEG Model",
+      "author": "Jamiyan Sukhbaatar, Satoshi Imamura, Ibuki Inoue, Shoya Murakami, Kazi Mahmudul Hassan, Seungwoo Han, Ingon Chanpornpakdi, Toshihisa Tanaka",
+      "venue": "IEEE Journal of Biomedical and Health Informatics",
+      "year": 2026,
+      "url": "https://doi.org/10.1109/jbhi.2026.3732223",
+      "cited_by": 10,
+      "abstract": "Current deep learning models for electroencephalography (EEG) are often task-specific and depend on large labeled datasets, limiting their adaptability. Although EEG foundation models seek broader applicability, many still rely on predefined multi-channel inputs, electrode-layout assumptions, or model-specific channel handling. To address these limitations, we introduce the Single-Channel Large EEG Model (SingLEM), a self-supervised foundation model whose hybrid convolutional-Transformer encoder maps each channel independently to a reusable representation capturing local and long-range temporal structure. These representations can be used individually or combined through channel-wise feature concatenation. We assembled 71 public EEG datasets comprising approximately 9,200 subjects and 357,000 single-channel hours. For leakage-controlled evaluation, downstream results were obtained with a model pretrained on 68 datasets after excluding the three source datasets underlying the six tasks.",
+      "doi": "10.1109/jbhi.2026.3732223",
+      "pmid": "42709520",
+      "openalex_id": "W4415255631",
+      "source_doi": "10.82901/nemar.on005383",
+      "source_relation": "References",
+      "discovery_backend": "opencite",
+      "confidence_scoring": {
+        "confidence_score": 0.5748909053206445,
+        "similarity_score": 0.49774104356765747,
+        "citation_text_length": 1266,
+        "dataset_text_length": 2483,
+        "scoring_method": "sentence_transformers",
+        "model_used": "Qwen/Qwen3-Embedding-0.6B"
+      }
+    },
     {
       "title": "An EEG Dataset for Multimodal Semantic Alignment and Neural Decoding during Reading and Listening",
       "author": "Sitong Chen, Beiqianyi Li, Cuilin He, Dongyang Li, Mingyan Wu, Xinke Shen, S. M. Wang, Xuetao Wei, Xindi Wang, Haiyan Wu, Quanying Liu",
@@ -81,35 +98,12 @@
       }
     },
     {
-      "title": "SingLEM: Single-Channel Large EEG Model",
-      "author": "Jamiyan Sukhbaatar, Satoshi Imamura, Ibuki Inoue, Shoya Murakami, Kazi Mahmudul Hassan, Seungwoo Han, Ingon Chanpornpakdi, Toshihisa Tanaka",
-      "venue": "IEEE Journal of Biomedical and Health Informatics",
-      "year": 2026,
-      "url": "https://doi.org/10.1109/jbhi.2026.3732223",
-      "cited_by": 8,
-      "abstract": "Current deep learning models for electroencephalography (EEG) are often task-specific and depend on large labeled datasets, limiting their adaptability. Although EEG foundation models seek broader applicability, many still rely on predefined multi-channel inputs, electrode-layout assumptions, or model-specific channel handling. To address these limitations, we introduce the Single-Channel Large EEG Model (SingLEM), a self-supervised foundation model whose hybrid convolutional-Transformer encoder maps each channel independently to a reusable representation capturing local and long-range temporal structure. These representations can be used individually or combined through channel-wise feature concatenation. We assembled 71 public EEG datasets comprising approximately 9,200 subjects and 357,000 single-channel hours. For leakage-controlled evaluation, downstream results were obtained with a model pretrained on 68 datasets after excluding the three source datasets underlying the six tasks.",
-      "doi": "10.1109/jbhi.2026.3732223",
-      "pmid": "42709520",
-      "openalex_id": "W4415255631",
-      "source_doi": "10.82901/nemar.on005383",
-      "source_relation": "References",
-      "discovery_backend": "opencite",
-      "confidence_scoring": {
-        "confidence_score": 0.5748909053206445,
-        "similarity_score": 0.49774104356765747,
-        "citation_text_length": 1266,
-        "dataset_text_length": 2483,
-        "scoring_method": "sentence_transformers",
-        "model_used": "Qwen/Qwen3-Embedding-0.6B"
-      }
-    },
-    {
       "title": "3M-CPSEED, An EEG-based Dataset for Chinese Pinyin Production in Overt, Mouthed, and Imagined Speech",
       "author": "Xinyu Ma, Yi Jiang, Ning Jiang",
       "venue": "Scientific Data",
       "year": 2025,
       "url": "https://doi.org/10.1038/s41597-025-06346-1",
-      "cited_by": 6,
+      "cited_by": 7,
       "abstract": "Speech brain-computer interfaces (BCIs) enable communication with the external world by decoding neural signals. However, language function as a higher-order brain function, the neural mechanisms underlying speech production remain incompletely understood. Currently most existing Chinese EEG datasets use sentences as stimuli, overlooking that Pinyin constitutes the phonetic foundation of Chinese characters, which limits research on decoding individual Chinese character components. Moreover, most datasets employ only one speech production paradigm, preventing exploration of the brain's diverse speech production modes. This study aims to construct the 3M-CPSEED Chinese Pinyin dataset for exploring neural activity during three distinct speech modes (overt speech, silently articulated speech, imagined speech)of syllables from distinct articulatory positions. The dataset comprises EEG recordings from 20 participants completing four experimental blocks within one day, yielding 1,800 validate",
       "doi": "10.1038/s41597-025-06346-1",
       "pmid": "41360823",
@@ -121,6 +115,29 @@
         "confidence_score": 0.753088925778866,
         "similarity_score": 0.652025043964386,
         "citation_text_length": 1184,
+        "dataset_text_length": 2483,
+        "scoring_method": "sentence_transformers",
+        "model_used": "Qwen/Qwen3-Embedding-0.6B"
+      }
+    },
+    {
+      "title": "Brain3D: Generating 3D Objects from fMRI",
+      "author": "Yuankun Yang, Li Zhang, Ziyang Xie, Zhiyuan Yuan, Jianfeng Feng, Xiatian Zhu, Yu–Gang Jiang",
+      "venue": "International Journal of Computer Vision",
+      "year": 2026,
+      "url": "https://doi.org/10.1007/s11263-025-02609-x",
+      "cited_by": 2,
+      "abstract": "Understanding the hidden mechanisms behind human’s visual perception is a fundamental question in neuroscience. To that end, investigating into the neural responses of human mind activities, such as functional Magnetic Resonance Imaging (fMRI), has been a significant research vehicle. However, analyzing fMRI signals is challenging, costly, daunting, and demanding for professional training. Despite remarkable progress in fMRI analysis, existing approaches are limited to generating 2D images and far away from being biologically meaningful and practically useful. Under this insight, we propose to generate visually plausible and functionally more comprehensive 3D outputs decoded from brain signals, enabling more sophisticated modeling of fMRI data. Conceptually, we reformulate this task as a fMRI conditioned 3D object generation problem. We design a novel 3D object representation learning method, Brain3D, that takes as input the fMRI data of a subject who was presented with a 2D image, and",
+      "doi": "10.1007/s11263-025-02609-x",
+      "pmid": null,
+      "openalex_id": "W7123337823",
+      "source_doi": "10.82901/nemar.on005383",
+      "source_relation": "References",
+      "discovery_backend": "opencite",
+      "confidence_scoring": {
+        "confidence_score": 0.3686711570620537,
+        "similarity_score": 0.31919580698013306,
+        "citation_text_length": 1210,
         "dataset_text_length": 2483,
         "scoring_method": "sentence_transformers",
         "model_used": "Qwen/Qwen3-Embedding-0.6B"
@@ -171,34 +188,11 @@
         "scoring_method": "sentence_transformers",
         "model_used": "Qwen/Qwen3-Embedding-0.6B"
       }
-    },
-    {
-      "title": "Brain3D: Generating 3D Objects from fMRI",
-      "author": "Yuankun Yang, Li Zhang, Ziyang Xie, Zhiyuan Yuan, Jianfeng Feng, Xiatian Zhu, Yu–Gang Jiang",
-      "venue": "International Journal of Computer Vision",
-      "year": 2026,
-      "url": "https://doi.org/10.1007/s11263-025-02609-x",
-      "cited_by": 1,
-      "abstract": "Understanding the hidden mechanisms behind human’s visual perception is a fundamental question in neuroscience. To that end, investigating into the neural responses of human mind activities, such as functional Magnetic Resonance Imaging (fMRI), has been a significant research vehicle. However, analyzing fMRI signals is challenging, costly, daunting, and demanding for professional training. Despite remarkable progress in fMRI analysis, existing approaches are limited to generating 2D images and far away from being biologically meaningful and practically useful. Under this insight, we propose to generate visually plausible and functionally more comprehensive 3D outputs decoded from brain signals, enabling more sophisticated modeling of fMRI data. Conceptually, we reformulate this task as a fMRI conditioned 3D object generation problem. We design a novel 3D object representation learning method, Brain3D, that takes as input the fMRI data of a subject who was presented with a 2D image, and",
-      "doi": "10.1007/s11263-025-02609-x",
-      "pmid": null,
-      "openalex_id": "W7123337823",
-      "source_doi": "10.82901/nemar.on005383",
-      "source_relation": "References",
-      "discovery_backend": "opencite",
-      "confidence_scoring": {
-        "confidence_score": 0.3686711570620537,
-        "similarity_score": 0.31919580698013306,
-        "citation_text_length": 1210,
-        "dataset_text_length": 2483,
-        "scoring_method": "sentence_transformers",
-        "model_used": "Qwen/Qwen3-Embedding-0.6B"
-      }
     }
   ],
   "confidence_scoring": {
     "model_used": "Qwen/Qwen3-Embedding-0.6B",
-    "scoring_date": "2026-11-18T12:34:48.547482+00:00",
+    "scoring_date": "2026-12-04T13:06:54.456243+00:00",
     "dataset_text_length": 2483,
     "num_citations_scored": 6,
     "summary_stats": {

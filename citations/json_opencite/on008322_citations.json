@@ -1,0 +1,127 @@
+{
+  "dataset_id": "on008322",
+  "num_citations": 2,
+  "date_last_updated": "2026-12-04T12:33:01.692688+00:00",
+  "metadata": {
+    "total_cumulative_citations": 0,
+    "fetch_date": "2026-12-04T12:31:39.661827+00:00",
+    "processing_version": "1.0",
+    "fetch_status": "success",
+    "anchor_count": 1,
+    "anchor_errors": {},
+    "schema_version": "2.1",
+    "discovery_backend": "opencite",
+    "anchor_judgment_model": "claude-sonnet-5-5",
+    "anchors": [
+      {
+        "identifier": "10.21105/joss.01896",
+        "identifier_type": "doi",
+        "source_relation": "References",
+        "classification": "methodology",
+        "kept": false,
+        "kept_reason": "never_anchor",
+        "paper_title": "MNE-BIDS: Organizing electrophysiological data into the BIDS format and facilitating their analysis",
+        "paper_year": 2019,
+        "paper_venue": "The Journal of Open Source Software",
+        "reason": "MNE-BIDS is a software tool for organizing electrophysiological data into BIDS, likely used to create this dataset's BIDS release; it is not a paper about this dataset.",
+        "judgment_model": "claude-sonnet-5-5"
+      },
+      {
+        "identifier": "10.1038/s41597-019-0104-8",
+        "identifier_type": "doi",
+        "source_relation": "References",
+        "classification": "methodology",
+        "kept": false,
+        "kept_reason": "never_anchor",
+        "paper_title": "EEG-BIDS, an extension to the brain imaging data structure for electroencephalography",
+        "paper_year": 2019,
+        "paper_venue": "Scientific Data",
+        "reason": "EEG-BIDS is a specification/standard extension for organizing EEG data, used by this dataset's BIDS format, not a paper describing the Duorhythm dataset.",
+        "judgment_model": "claude-sonnet-5-5"
+      },
+      {
+        "identifier": "10.82901/nemar.on008322",
+        "identifier_type": "doi",
+        "source_relation": "References",
+        "classification": null,
+        "kept": true,
+        "kept_reason": "own_doi",
+        "paper_title": null,
+        "paper_year": null,
+        "paper_venue": null,
+        "reason": null,
+        "judgment_model": "claude-sonnet-5-5"
+      }
+    ],
+    "searched_dois": [
+      "10.82901/nemar.on008322"
+    ],
+    "keywords": [
+      "EEG",
+      "hyperscanning",
+      "joint action",
+      "rhythmic coordination",
+      "dyadic interaction",
+      "resting state"
+    ],
+    "methods_description": "Two participants' 64-channel actiCAP caps were connected to separate BrainAmp amplifiers and recorded together by BrainVision Recorder as a single 129-channel stream at 1000 Hz (reference FCz, ground Fpz). The game was built in Unity and synchronized via Lab Streaming Layer. Each dyad played 90 trials of 12 s across three conditions (alternating, simultaneous, free) and completed two 2-minute eyes-open resting-state recordings. The data were converted from XDF to BIDS with MNE-BIDS.",
+    "funding": [
+      {
+        "funder_name": "Saisha S. Rankaduwa was supported by the Killam International Research Award (which is supported by Dalhousie University’s Killam Alumni Fund), the Killam Predoctoral Scholarship Level 2 (Doctoral), the SSHRC Doctoral Fellowship, and the Nova Scotia Graduate Scholarship (Doctoral)."
+      },
+      {
+        "funder_name": "Killam International Research Award"
+      },
+      {
+        "funder_name": "Social Sciences and Humanities Research Council",
+        "award_title": "SSHRC Doctoral Fellowship"
+      },
+      {
+        "funder_name": "Nova Scotia Graduate Scholarship (Doctoral)"
+      }
+    ],
+    "searched_accessions": [
+      "on008322",
+      "ds008322"
+    ],
+    "num_accession_mentions": 2,
+    "num_dataset_citations": 2,
+    "num_datapaper_citations": 0
+  },
+  "citation_details": [
+    {
+      "title": "DuoRhythm — code",
+      "author": "Saisha S. Rankaduwa, Chen Lam Loh, Tom Froese",
+      "venue": "Zenodo (CERN European Organization for Nuclear Research)",
+      "year": 2026,
+      "url": "https://doi.org/10.5281/zenodo.21934620",
+      "cited_by": 0,
+      "abstract": "Companion code for the DuoRhythm EEG hyperscanning data descriptor. XDF → BIDS conversion notebooks (bids-conversion/) Arduino/TTL synchronisation test (technical-validation/) PSD quality-control notebook and example figures (visualization/) Install with pip install -r requirements.txt. To reproduce Fig. 4, download OpenNeuro ds008322 v1.0.9 and point BIDS in visualization/6_qc_eeg.ipynb at that folder. Licence: MIT.",
+      "doi": "10.5281/zenodo.21934620",
+      "pmid": null,
+      "openalex_id": "W7203503458",
+      "source_doi": null,
+      "source_relation": null,
+      "discovery_backend": "openalex",
+      "discovery_method": "accession_mention",
+      "matched_accession": "ds008322"
+    },
+    {
+      "title": "Duorhythm cooperative video game: example gameplay",
+      "author": "Brian Morrissey, Aleksandra Psyllos, Chen Lam Loh",
+      "venue": "Zenodo (CERN European Organization for Nuclear Research)",
+      "year": 2026,
+      "url": "https://doi.org/10.5281/zenodo.24328333",
+      "cited_by": 0,
+      "abstract": "Example gameplay from Duorhythm, the cooperative two-player video game used to record the EEG hyperscanning dataset \"Duorhythm: EEG hyperscanning during dyadic joint rhythmic action\" (OpenNeuro ds008322). The game was developed in Unity at the Embodied Cognitive Science Unit, Okinawa Institute of Science and Technology Graduate University (OIST). Two players each aim one crosshair (red or blue) at moving targets. The target colour sets the timing rule: green, both players shoot at the same time (simultaneous action); black, players take turns (alternating action); blue, players shoot freely (free). White circles are bait, and hitting them lowers the score. Each 12 s trial is preceded by 1 s showing only the crosshairs, and blocks of trials are separated by a rest screen. Files: duorhythm-gameplay-example.mp4 (53 s, captioned) shows a title card, one trial of each condition and the rest screen. duorhythm-gameplay-full-recording.mp4 (7 min 47 s) is the complete, uncut recording. Both are silent 1920 x 1080 H.264 videos. Recorded by laboratory staff on 17 November 2026. The recordings contain no participant data.",
+      "doi": "10.5281/zenodo.24328333",
+      "pmid": null,
+      "openalex_id": "W7235856787",
+      "source_doi": null,
+      "source_relation": null,
+      "discovery_backend": "openalex",
+      "discovery_method": "accession_mention",
+      "matched_accession": "ds008322"
+    }
+  ]
+}
