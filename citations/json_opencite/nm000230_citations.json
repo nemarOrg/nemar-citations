@@ -1,10 +1,10 @@
 {
   "dataset_id": "nm000230",
-  "num_citations": 5,
-  "date_last_updated": "2026-11-18T11:10:09.530456+00:00",
+  "num_citations": 11,
+  "date_last_updated": "2026-12-04T12:33:23.543301+00:00",
   "metadata": {
-    "total_cumulative_citations": 14,
-    "fetch_date": "2026-11-18T11:10:09.530456+00:00",
+    "total_cumulative_citations": 18,
+    "fetch_date": "2026-12-04T11:23:25.495183+00:00",
     "processing_version": "1.0",
     "fetch_status": "success",
     "anchor_count": 2,
@@ -79,7 +79,13 @@
       "Rehabilitation"
     ],
     "methods_description": "30-channel EEG was recorded with a ZhenTec EEG system at 500 Hz (reference CPz, ground FPz). Participants performed visually cued, offline 4-second motor imagery of left or right leg flexion/extension over 5 sessions of 100 trials (50 per class). Classification used CSP+LDA, FBCSP+SVM, EEGNet and OTFWRGD with 10-fold within-subject cross-validation.",
-    "funding": []
+    "funding": [],
+    "searched_accessions": [
+      "nm000230"
+    ],
+    "num_accession_mentions": 4,
+    "num_dataset_citations": 4,
+    "num_datapaper_citations": 7
   },
   "citation_details": [
     {
@@ -88,7 +94,7 @@
       "venue": "Biomedical Signal Processing and Control",
       "year": 2026,
       "url": "https://doi.org/10.1016/j.bspc.2026.109680",
-      "cited_by": 9,
+      "cited_by": 12,
       "abstract": null,
       "doi": "10.1016/j.bspc.2026.109680",
       "pmid": null,
@@ -131,10 +137,10 @@
     {
       "title": "Stacked LoRA for Subject-Adaptive EEG Foundation Models in Motor Imagery Decoding",
       "author": "Aymen Sarhane, Fouad Lbakali, Mouad Souissi, Jonathan Lys, Giulia Lioi",
-      "venue": "arXiv (Cornell University)",
+      "venue": "arXiv",
       "year": 2026,
       "url": "https://doi.org/10.48550/arxiv.2607.03094",
-      "cited_by": 1,
+      "cited_by": 2,
       "abstract": "Electroencephalography (EEG) decoding for brain-computer interfaces (BCIs) faces a major challenge: substantial inter-subject variability limits effective cross-subject generalization. Consequently, practical systems still rely largely on subject-specific models trained from scratch and requiring individual recalibration. EEG foundation models have recently emerged as a promising alternative; however, even large pretrained models cannot simply be used as fixed feature extractors and still require additional adaptation before they can be reliably applied to downstream tasks. In this work, we address this challenge through targeted adaptation strategies. Building on recent EEG foundation models such as REVE, LaBraM, and LUNA, we examine the impact of different low-rank adaptation strategies on motor imagery classification. We propose a framework that structurally decouples subject-invariant knowledge from subject-specific neural signatures: the low-rank update at each adapted layer is sp",
       "doi": "10.48550/arxiv.2607.03094",
       "pmid": null,
@@ -143,9 +149,55 @@
       "source_relation": "IsDerivedFrom",
       "discovery_backend": "opencite",
       "confidence_scoring": {
-        "confidence_score": 0.5926661932468416,
-        "similarity_score": 0.5131309032440186,
-        "citation_text_length": 1216,
+        "confidence_score": 0.5965621080994606,
+        "similarity_score": 0.5165039896965027,
+        "citation_text_length": 1195,
+        "dataset_text_length": 2379,
+        "scoring_method": "sentence_transformers",
+        "model_used": "Qwen/Qwen3-Embedding-0.6B"
+      }
+    },
+    {
+      "title": "Clinical transportability of motor-imagery EEG in knee pain: external pretraining and patient-specific calibration",
+      "author": "Qiuhan Chen, Zehan Tang, Juehan Wang, Fazhi Zang, Hongfei Wang",
+      "venue": "Frontiers in Molecular Biosciences",
+      "year": 2026,
+      "url": "https://doi.org/10.3389/fmolb.2026.2034600",
+      "cited_by": 0,
+      "abstract": "Background Motor-imagery electroencephalography (EEG) can assess movement-related cortical activity without repeatedly loading a painful joint. A clinically useful decoder must generalise to new patients and remain reliable at follow-up. We examined external pretraining for subject-independent decoding in knee pain and evaluated whether first-session patient-specific calibration improved decoding at later visits. Methods The analysis included 11,800 left- and right-leg motor-imagery trials from 30 patients across 118 EEG sessions. Data were harmonised to six common channels (F3, Fz, F4, C3, Cz, C4), 8–30 Hz, 125 Hz, and a 0.5–2.5 s imagery window. OAS-regularised CSP-LDA, Riemannian tangent-space logistic regression and EEGNet were compared using strict leave-one-subject-out evaluation. Within-training-subject label permutation served as a negative control. External pretraining used MILimbEEG and PhysioNet EEGMMIDB, including sequential pretraining. We evaluated longitudinal calibratio",
+      "doi": "10.3389/fmolb.2026.2034600",
+      "pmid": null,
+      "openalex_id": "W7241665506",
+      "source_doi": "10.1038/s41597-025-05767-2",
+      "source_relation": "IsDerivedFrom",
+      "discovery_backend": "opencite",
+      "confidence_scoring": {
+        "confidence_score": 0.7844169250130655,
+        "similarity_score": 0.6791488528251648,
+        "citation_text_length": 1249,
+        "dataset_text_length": 2379,
+        "scoring_method": "sentence_transformers",
+        "model_used": "Qwen/Qwen3-Embedding-0.6B"
+      }
+    },
+    {
+      "title": "Brain-computer interfaces in clinical translation: technological advances, clinical practice and future challenges",
+      "author": "Renfu Deng, Bin Deng, Xinwei Yan, Xionghaolan Liu, Canbiao Wu, Gexin Liu, Guangli Li",
+      "venue": "Cognitive Neurodynamics",
+      "year": 2026,
+      "url": "https://doi.org/10.1007/s11571-026-10594-1",
+      "cited_by": 0,
+      "abstract": null,
+      "doi": "10.1007/s11571-026-10594-1",
+      "pmid": "43067821",
+      "openalex_id": "W7237247461",
+      "source_doi": "10.1038/s41597-025-05767-2",
+      "source_relation": "IsDerivedFrom",
+      "discovery_backend": "opencite",
+      "confidence_scoring": {
+        "confidence_score": 0.3322191461920738,
+        "similarity_score": 0.3163991868495941,
+        "citation_text_length": 248,
         "dataset_text_length": 2379,
         "scoring_method": "sentence_transformers",
         "model_used": "Qwen/Qwen3-Embedding-0.6B"
@@ -158,7 +210,7 @@
       "year": 2026,
       "url": "https://doi.org/10.64898/2026.02.10.704620",
       "cited_by": 0,
-      "abstract": "Abstract Brain–computer interfaces (BCIs) translate brain signals into commands for external devices, with motor imagery (MI) BCIs decoding imagined movements to aid neurorehabilitation. Although high-channel EEG offers rich data, such systems are bulky and impractical for everyday use. This study assesses whether a low-channel, consumer-grade headset (Muse) can match a clinical-grade system (OpenBCI) in classifying lower limb MI and motor execution (ME). Six healthy volunteers performed left and right knees and ankles MI and ME tasks while EEG was recorded concurrently from both devices. Signals were band-pass filtered (8–30 Hz), segmented into overlapping one second windows, and features were extracted across time, frequency, and time-frequency domains. Feature dimensionality was reduced via mutual information-based minimum redundancy maximum relevance and principal component analysis. Five classifiers (support vector machine, linear discriminant analysis, k nearest neighbors, random",
+      "abstract": "Brain–computer interfaces (BCIs) translate brain signals into commands for external devices, with motor imagery (MI) BCIs decoding imagined movements to aid neurorehabilitation. Although high-channel EEG offers rich data, such systems are bulky and impractical for everyday use. This study assesses whether a low-channel, consumer-grade headset (Muse) can match a clinical-grade system (OpenBCI) in classifying lower limb MI and motor execution (ME). Six healthy volunteers performed left and right knees and ankles MI and ME tasks while EEG was recorded concurrently from both devices. Signals were band-pass filtered (8–30 Hz), segmented into overlapping one second windows, and features were extracted across time, frequency, and time-frequency domains. Feature dimensionality was reduced via mutual information-based minimum redundancy maximum relevance and principal component analysis. Five classifiers (support vector machine, linear discriminant analysis, k nearest neighbors, random forest, ",
       "doi": "10.64898/2026.02.10.704620",
       "pmid": null,
       "openalex_id": "W7128625219",
@@ -166,8 +218,8 @@
       "source_relation": "IsDerivedFrom",
       "discovery_backend": "opencite",
       "confidence_scoring": {
-        "confidence_score": 0.7134869867563248,
-        "similarity_score": 0.6177376508712769,
+        "confidence_score": 0.7187200462818146,
+        "similarity_score": 0.6222684383392334,
         "citation_text_length": 1212,
         "dataset_text_length": 2379,
         "scoring_method": "sentence_transformers",
@@ -196,22 +248,122 @@
         "scoring_method": "sentence_transformers",
         "model_used": "Qwen/Qwen3-Embedding-0.6B"
       }
+    },
+    {
+      "title": "Adiponectin inhibits fibrosis of the palmar aponeurosis in Dupuytren’s contracture in male patients",
+      "author": "Yoshiaki Yamanaka, Takafumi Tajima, Yoshitaka Tsujimura, Toichiro Naito, Yosuke Mano, Manabu Tsukamoto, Yukichi Zenke, Akinori Sakai",
+      "venue": "Bone and Joint Research",
+      "year": 2023,
+      "url": "https://doi.org/10.1302/2046-3758.128.bjr-2022-0449.r1",
+      "cited_by": 4,
+      "abstract": "Aims: Dupuytren's contracture is characterized by increased fibrosis of the palmar aponeurosis, with eventual replacement of the surrounding fatty tissue with palmar fascial fibromatosis. We hypothesized that adipocytokines produced by adipose tissue in contact with the palmar aponeurosis might promote fibrosis of the palmar aponeurosis. Methods: We compared the expression of the adipocytokines adiponectin and leptin in the adipose tissue surrounding the palmar aponeurosis of male patients with Dupuytren's contracture, and of male patients with carpal tunnel syndrome (CTS) as the control group. We also examined the effects of adiponectin on fibrosis-related genes and proteins expressed by fibroblasts in the palmar aponeurosis of patients with Dupuytren's contracture. Results: Adiponectin expression in the adipose tissue surrounding the palmar aponeurosis was significantly lower in patients with Dupuytren's contracture than in those with CTS. The expression of fibrosis-related genes and proteins, such as types 1 and 3 collagen and α-smooth muscle actin, was suppressed in a concentration-dependent manner by adding AdipoRon, an adiponectin receptor agonist. The expression of fibrosis-related genes and proteins was also suppressed by AdipoRon in the in vitro model of Dupuytren's contracture created by adding TGF-β to normal fibroblasts collected from patients with CTS. Conclusion: Fibrosis of the palmar aponeurosis in Dupuytren's contracture in males may be associated with adiponectin expression in the adipose tissue surrounding the palmar aponeurosis. Although fibroblasts within the palmar aponeurosis are often the focus of attention when elucidating the pathogenesis of Dupuytren's contracture, adiponectin expression in adipose tissues warrants closer attention in future research.",
+      "doi": "10.1302/2046-3758.128.bjr-2022-0449.r1",
+      "pmid": "37536684",
+      "openalex_id": "W4385519626",
+      "source_doi": null,
+      "source_relation": null,
+      "discovery_backend": "openalex",
+      "discovery_method": "accession_mention",
+      "matched_accession": "nm000230",
+      "confidence_scoring": {
+        "confidence_score": 0.32326014608144765,
+        "similarity_score": 0.2798789143562317,
+        "citation_text_length": 1793,
+        "dataset_text_length": 2379,
+        "scoring_method": "sentence_transformers",
+        "model_used": "Qwen/Qwen3-Embedding-0.6B"
+      }
+    },
+    {
+      "title": "Expression and Functional Roles of Angiopoietin-2 in Skeletal Muscles",
+      "author": "Mahroo Mofarrahi, Sabah N. A. Hussain",
+      "venue": "PLoS ONE",
+      "year": 2011,
+      "url": "https://doi.org/10.1371/journal.pone.0022882",
+      "cited_by": 36,
+      "abstract": "BACKGROUND: Angiopoietin-1 (ANGPT1) and angiopoietin-2 (ANGPT2) are angiogenesis factors that modulate endothelial cell differentiation, survival and stability. Recent studies have suggested that skeletal muscle precursor cells constitutively express ANGPT1 and adhere to recombinant ANGPT1 and ANGPT2 proteins. It remains unclear whether or not they also express ANGPT2, or if ANGPT2 regulates the myogenesis program of muscle precursors. In this study, ANGPT2 regulatory factors and the effects of ANGPT2 on proliferation, migration, differentiation and survival were identified in cultured primary skeletal myoblasts. The cellular networks involved in the actions of ANGPT2 on skeletal muscle cells were also analyzed. METHODOLOGY/PRINCIPAL FINDINGS: Primary skeletal myoblasts were isolated from human and mouse muscles. Skeletal myoblast survival, proliferation, migration and differentiation were measured in-vitro in response to recombinant ANGPT2 protein and to enhanced ANGPT2 expression delivered with adenoviruses. Real-time PCR and ELISA measurements revealed the presence of constitutive ANGPT2 expression in these cells. This expression increased significantly during myoblast differentiation into myotubes. In human myoblasts, ANGPT2 expression was induced by H(2)O(2), but not by TNFα, IL1β or IL6. ANGPT2 significantly enhanced myoblast differentiation and survival, but had no influence on proliferation or migration. ANGPT2-induced survival was mediated through activation of the ERK1/2 and PI-3 kinase/AKT pathways. Microarray analysis revealed that ANGPT2 upregulates genes involved in the regulation of cell survival, protein synthesis, glucose uptake and free fatty oxidation. CONCLUSION/SIGNIFICANCE: Skeletal muscle precursors constitutively express ANGPT2 and this expression is upregulated during differentiation into myotubes. Reactive oxygen species exert a strong stimulatory influence on muscle ANGPT2 expression while pro-inflammatory cytokines do not. ANGPT2 promotes skeletal myoblast survival and differentiation. These results suggest that muscle-derived ANGPT2 production may play a positive role in skeletal muscle fiber repair.",
+      "doi": "10.1371/journal.pone.0022882",
+      "pmid": "21829546",
+      "openalex_id": "W2007873891",
+      "source_doi": null,
+      "source_relation": null,
+      "discovery_backend": "openalex",
+      "discovery_method": "accession_mention",
+      "matched_accession": "nm000230",
+      "confidence_scoring": {
+        "confidence_score": 0.2363689720630646,
+        "similarity_score": 0.21488088369369507,
+        "citation_text_length": 1653,
+        "dataset_text_length": 2379,
+        "scoring_method": "sentence_transformers",
+        "model_used": "Qwen/Qwen3-Embedding-0.6B"
+      }
+    },
+    {
+      "title": "Construction of Chicken Oviduct-specific Leptin Expression Vector and Its Experssion",
+      "author": "Bichun Li",
+      "venue": "Zhongguo jiaqin",
+      "year": 2010,
+      "url": "https://openalex.org/W2376064233",
+      "cited_by": 0,
+      "abstract": "This paper aimed at obtaining a large number of available human leptin protein for experiment research in the principle of bio-reactor. According to the published sequence of human leptin gene in GenBank (accession number is NM000230),we desiged a pair of specific primer to construct the chicken oviduct-specific expression of leptin vector POV3-OB.The recombinant plasmid was injected into the wing vein of tested chickens after being wrapped with PEI.Egg was collected and detected to exam whether the leptin protein is expressed. The gene expression product was analyzed by Western-blot,results showed that leptin proteins expressed specificly. This experiment showed that the recombinant plasmid could express human leptin protein in chicken oviduct. It made the basis for the obtaining of the large amount of protein and research of its biological activity.",
+      "doi": null,
+      "pmid": null,
+      "openalex_id": "W2376064233",
+      "source_doi": null,
+      "source_relation": null,
+      "discovery_backend": "openalex",
+      "discovery_method": "accession_mention",
+      "matched_accession": "nm000230",
+      "confidence_scoring": {
+        "confidence_score": 0.23957851529121402,
+        "similarity_score": 0.21779865026474,
+        "citation_text_length": 1010,
+        "dataset_text_length": 2379,
+        "scoring_method": "sentence_transformers",
+        "model_used": "Qwen/Qwen3-Embedding-0.6B"
+      }
+    },
+    {
+      "title": "Complementary genetic and functional analyses of genes involved in adiposity",
+      "author": "Daniel W. Meechan",
+      "venue": "SHURA (Sheffield Hallam University Research Archive) (Sheffield Hallam University)",
+      "year": 2003,
+      "url": "https://openalex.org/W2488730433",
+      "cited_by": 0,
+      "abstract": "Leptin is a 16-kDa protein that is primarily secreted by adipose tissue. It affects body mass regulation by constituting part of the adipostat, that acts to alert the brain of the body's stored energy levels. Additional roles in immune function, reproduction and inflammation are known. Genetic studies of single nucleotide polymorphisms (SNPs), that exist in the extracellular domain of the leptin receptor gene, were undertaken in a population of European Caucasian postmenopausal women to investigate associations with indicators of adiposity. Homozygosity of the G allele of the LYS109ARG SNP was associated with lower mean fat mass levels and BMI. Furthermore, linkage disequilibrium was detected between this SNP and GLN223ARG, which in previous studies was also associated with indicators of adiposity. No associations were found between the LYS656ASN SNP and the tested phenotypes. To complement genetic studies of the leptin receptor, cDNA constructs representing different combinations of the alleles for SNPs in the leptin receptor were generated and subsequent expression of protein variants was conducted in COS-7 cells. Using a radioactive ligand-binding assay, labelled leptin was shown to specifically bind to the LYS109ARG223 and GLN223ARG protein variants, thereby testing the effect of the GLN223ARG mutation on LBA Preliminary data, suggest that the ARG allele appeared to bind less leptin than the GLN.Genetic studies were carried out on polymorphisms in related candidate genes. A promoter polymorphism (G-2548 A) in the leptin gene was associated with lower mean BMI and leptin levels in a cohort of European Caucasian postmenopausal womenIndividuals who lacked the 2 repeat allele of the variable number tandem repeat (VNTR) polymorphism present in intron two of the interleukin 1 receptor antagonist gene had an association with lower leptin levels but not BMI or fat mass. This suggests a potential feedback and / or cross-talk mechanism between leptin and members of the IL-1 family of cytokines in processes other than adiposity. Immunity and inflammation are processes where the interleukin one receptor antagonist protein has a prominent role and in which the function of leptin is increasingly being investigated, therefore an interaction between the two cytokines may be specific for these conditions. The TNF alpha (G-308 A) SNP was also investigated but no associations were observed between this SNP and the phenotypes in the postmenopausal cohort. To investigate the influence of the leptin receptor gene in conditions at the opposite end of the body weight spectrum to obesity, a case-control association study was undertaken to compare allele frequencies of the LYS109 ARG, GLN223ARG and LYS656ASN leptin receptor SNPs between anorexic women and controls. No significant differences were observed in allele or haplotype frequencies.",
+      "doi": null,
+      "pmid": null,
+      "openalex_id": "W2488730433",
+      "source_doi": null,
+      "source_relation": null,
+      "discovery_backend": "openalex",
+      "discovery_method": "accession_mention",
+      "matched_accession": "nm000230",
+      "confidence_scoring": {
+        "confidence_score": 0.19911923706531526,
+        "similarity_score": 0.18101748824119568,
+        "citation_text_length": 1714,
+        "dataset_text_length": 2379,
+        "scoring_method": "sentence_transformers",
+        "model_used": "Qwen/Qwen3-Embedding-0.6B"
+      }
     }
   ],
   "confidence_scoring": {
     "model_used": "Qwen/Qwen3-Embedding-0.6B",
-    "scoring_date": "2026-11-18T12:18:17.930013+00:00",
+    "scoring_date": "2026-12-04T12:43:04.046457+00:00",
     "dataset_text_length": 2379,
-    "num_citations_scored": 5,
+    "num_citations_scored": 11,
     "summary_stats": {
-      "mean_confidence": 0.6115747531056405,
-      "median_confidence": 0.5926661932468416,
-      "std_confidence": 0.07482327257517614,
-      "min_confidence": 0.5135021567344665,
-      "max_confidence": 0.7134869867563248,
-      "high_confidence_count": 1,
+      "mean_confidence": 0.4710877892374992,
+      "median_confidence": 0.5135021567344665,
+      "std_confidence": 0.20274736309909364,
+      "min_confidence": 0.19911923706531526,
+      "max_confidence": 0.7844169250130655,
+      "high_confidence_count": 2,
       "medium_confidence_count": 4,
-      "low_confidence_count": 0
+      "low_confidence_count": 5
     }
   }
 }

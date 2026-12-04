@@ -1,10 +1,10 @@
 {
   "dataset_id": "on007554",
-  "num_citations": 4,
-  "date_last_updated": "2026-11-19T11:08:00.899601+00:00",
+  "num_citations": 0,
+  "date_last_updated": "2026-12-04T12:28:36.877750+00:00",
   "metadata": {
     "total_cumulative_citations": 0,
-    "fetch_date": "2026-11-19T11:03:54.850781+00:00",
+    "fetch_date": "2026-12-04T12:28:36.877750+00:00",
     "processing_version": "1.0",
     "fetch_status": "success",
     "anchor_count": 1,
@@ -51,131 +51,13 @@
         "funder_name": "Occitanie Region",
         "award_title": "SKYPHYSIA project"
       }
-    ],
-    "searched_accessions": [
-      "on007554",
-      "ds007554"
-    ],
-    "num_accession_mentions": 4,
-    "num_dataset_citations": 4,
-    "num_datapaper_citations": 0
+    ]
   },
-  "citation_details": [
-    {
-      "title": "Analysis plan, registered retrospectively: Does scale buy task invariance? Zero-shot cross-task EEG workload decoding with foundation models",
-      "author": "Abinaya G",
-      "venue": "Open Science Framework",
-      "year": 2026,
-      "url": "https://doi.org/10.17605/osf.io/4wq2a",
-      "cited_by": 0,
-      "abstract": "RETROSPECTIVE REGISTRATION, NOT A PREREGISTRATION. This registration was made on 7 November 2026, after all analyses in the plan had been run. It deposits, unedited, the analysis plan written before the foundation-model analyses (osf_preregistration.md, last modified 3 November 2026) and the earlier working plan (experiment_plan.md, 30 October 2026), with a note on timing (README_timing.md). No independent timestamp shows that the plan predates the analyses. The study compares frozen EEG foundation models (LaBraM, CBraMod, REVE) with log band power for zero-shot cross-task workload decoding on COG-BCI (MATB-II and N-Back), with an external check on OpenNeuro ds007554. Code, results and their commit history: https://github.com/abinaya-g/cross-task-eeg-cogbci (branch revision-reanalysis, folder fm/).",
-      "doi": "10.17605/osf.io/4wq2a",
-      "pmid": null,
-      "openalex_id": "W7225450969",
-      "source_doi": null,
-      "source_relation": null,
-      "discovery_backend": "openalex",
-      "discovery_method": "accession_mention",
-      "matched_accession": "ds007554",
-      "confidence_scoring": {
-        "confidence_score": 0.6088754323124886,
-        "similarity_score": 0.527164876461029,
-        "citation_text_length": 1019,
-        "dataset_text_length": 2318,
-        "scoring_method": "sentence_transformers",
-        "model_used": "Qwen/Qwen3-Embedding-0.6B"
-      }
-    },
-    {
-      "title": "Predicting Cognitive Tasks from Single-Channel EEG through Task-Semantic Alignment",
-      "author": "Ryota Kanai",
-      "venue": "arXiv (Cornell University)",
-      "year": 2026,
-      "url": "https://doi.org/10.48550/arxiv.2610.15104",
-      "cited_by": 0,
-      "abstract": "Studies of data scaling in electroencephalography (EEG) and related noninvasive recordings suggest that simple wearable devices could eventually reveal more about cognitive states. However, publicly available EEG data are difficult to combine. Different laboratories record different tasks, participants, and devices. Task-agnostic self-supervised learning can exploit such data, but representations learned only with EEG signals have not consistently produced feature representations that are directly effective for decoding the cognitive state. We therefore aimed to incorporate task information by embedding experimental instructions, stimuli and response demands in a common semantic space, and trained an EEG encoder to align signals from a single anterior--posterior differential channel with those task vectors. This framework supports zero-shot prediction without target-condition calibration and few-shot prediction using labeled samples. On a reserved ten-class evaluation, the highest observed zero-shot balanced accuracy was 30.13% (chance 10%). In a separate developmental few-shot experiment, balanced accuracy reached 34.47% using 16 labeled EEG examples per class from another participant, and 74.99% using examples from the test participant's own task recording. Our experiments suggest that training models on datasets with multiple tasks per participant appeared useful, whereas adding datasets containing only one or a few tasks sometimes reduced established performance despite broader task coverage. These exploratory results suggest that EEG datasets that repeat varied cognitive tasks and everyday activities within the same individuals across days, devices and independent studies would be particularly useful for training an EEG foundation model for predicting cognitive states.",
-      "doi": "10.48550/arxiv.2610.15104",
-      "pmid": null,
-      "openalex_id": "W7221793578",
-      "source_doi": null,
-      "source_relation": null,
-      "discovery_backend": "openalex",
-      "discovery_method": "accession_mention",
-      "matched_accession": "ds007554",
-      "confidence_scoring": {
-        "confidence_score": 0.6397938823699952,
-        "similarity_score": 0.5539340972900391,
-        "citation_text_length": 1658,
-        "dataset_text_length": 2318,
-        "scoring_method": "sentence_transformers",
-        "model_used": "Qwen/Qwen3-Embedding-0.6B"
-      }
-    },
-    {
-      "title": "Towards fNIRS foundation models: A curated corpus of 67 public datasets with channel positions in MNI space",
-      "author": "Santiago Posso-Murillo",
-      "venue": "arXiv (Cornell University)",
-      "year": 2026,
-      "url": "https://doi.org/10.48550/arxiv.2610.40277",
-      "cited_by": 0,
-      "abstract": "Brain foundation models have transformed medical artificial intelligence and computational neuroscience by reducing the reliance on task-specific data through large-scale pretraining. While they have been successful with non-invasive neuroimaging data, their adoption in functional near-infrared spectroscopy (fNIRS) has lagged due to the limited size and heterogeneity of public datasets, which are collected under varying protocols, devices, and sensor configurations. In addition, no single fNIRS dataset is comparable in size to the largest datasets in functional magnetic resonance imaging (fMRI), electroencephalography (EEG), or magnetoencephalography (MEG). The fNIRS datasets are also spread across different platforms and often have insufficient information, or lack the protocols that would make them easier to use. Given the advances in EEG foundation models that enable flexible modeling across diverse EEG montages, we curated 1,955 hours of fNIRS data from 67 public datasets spanning 2,798 participants, representing the largest fNIRS curation effort to date. The curated data include oxygenated (HbO) and deoxygenated (HbR) hemoglobin signals along with the three-dimensional position of every channel in the standard space of the Montreal Neurological Institute (MNI), which makes positions comparable across datasets. We release dataloaders that handle each dataset automatically, along with the minimal preprocessing pipeline used to prepare the data, at https://github.com/sposso/fnirs-datasets. This work aims to facilitate the future development of foundation models for fNIRS.",
-      "doi": "10.48550/arxiv.2610.40277",
-      "pmid": null,
-      "openalex_id": "W7224739692",
-      "source_doi": null,
-      "source_relation": null,
-      "discovery_backend": "openalex",
-      "discovery_method": "accession_mention",
-      "matched_accession": "ds007554",
-      "confidence_scoring": {
-        "confidence_score": 0.641578302383423,
-        "similarity_score": 0.5554790496826172,
-        "citation_text_length": 1694,
-        "dataset_text_length": 2318,
-        "scoring_method": "sentence_transformers",
-        "model_used": "Qwen/Qwen3-Embedding-0.6B"
-      }
-    },
-    {
-      "title": "NeuroGate: waveform translation between brain",
-      "author": "Ali Zareh, Mehmet Kemal Özdemir, Rufeyda Yagci",
-      "venue": "bioRxiv (Cold Spring Harbor Laboratory)",
-      "year": 2026,
-      "url": "https://doi.org/10.64898/2026.09.09.750499",
-      "cited_by": 0,
-      "abstract": "The brain processes information across distributed circuits, yet a typical experiment records only a few regions, leaving the rest unobserved. Connectivity and latent-embedding methods relate brain regions but do not return the waveform of an unrecorded one. Here we introduce NeuroGate, a framework for cross-regional neural signal translation that recovers an unrecorded region's waveform from a recorded one. Across 56 pathways spanning rodent LFP, human sEEG and ECoG, and scalp EEG, NeuroGate predicts waveforms more accurately than 13 deep-learning and linear baselines, with low across-session variance and high median accuracy. We tested the predictions against a circuit perturbation: silencing piriform-cortex output with tetanus toxin light chain collapsed piriform-to-bulb predictions in 8 of 8 folds while the reverse was preserved, matching the monosynaptic anatomy. We demonstrate two applications: quantifying how recording redundancy bounds the information from each added source, and a reusable perturbation protocol for verifying directional translation in any circuit.",
-      "doi": "10.64898/2026.09.09.750499",
-      "pmid": null,
-      "openalex_id": "W7213332938",
-      "source_doi": null,
-      "source_relation": null,
-      "discovery_backend": "openalex",
-      "discovery_method": "accession_mention",
-      "matched_accession": "ds007554",
-      "confidence_scoring": {
-        "confidence_score": 0.44349119290709504,
-        "similarity_score": 0.3839750587940216,
-        "citation_text_length": 1257,
-        "dataset_text_length": 2318,
-        "scoring_method": "sentence_transformers",
-        "model_used": "Qwen/Qwen3-Embedding-0.6B"
-      }
-    }
-  ],
+  "citation_details": [],
   "confidence_scoring": {
     "model_used": "Qwen/Qwen3-Embedding-0.6B",
-    "scoring_date": "2026-11-19T11:14:15.103605+00:00",
+    "scoring_date": "2026-12-04T13:13:35.394633+00:00",
     "dataset_text_length": 2318,
-    "num_citations_scored": 4,
-    "summary_stats": {
-      "mean_confidence": 0.5834347024932505,
-      "median_confidence": 0.6243346573412419,
-      "std_confidence": 0.08183589061896007,
-      "min_confidence": 0.44349119290709504,
-      "max_confidence": 0.641578302383423,
-      "high_confidence_count": 0,
-      "medium_confidence_count": 4,
-      "low_confidence_count": 0
-    }
+    "num_citations_scored": 0
   }
 }
