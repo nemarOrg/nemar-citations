@@ -1,0 +1,51 @@
+{
+  "dataset_id": "on008198",
+  "date_retrieved": "2026-12-06T11:09:55.950680+00:00",
+  "dataset_description": {
+    "Name": "Auditory N1/MMN during treadmill walking (passive frequency oddball)",
+    "BIDSVersion": "1.9.0",
+    "DatasetType": "raw",
+    "Authors": [
+      "Taichi Kurayama",
+      "Daisuke Matsuzawa"
+    ],
+    "GeneratedBy": [
+      {
+        "Name": "MNE-BIDS",
+        "Version": "0.19.0",
+        "CodeURL": "https://mne.tools/mne-bids/"
+      }
+    ],
+    "License": "CC0",
+    "InstitutionName": "Chiba University Graduate School of Medicine",
+    "EthicsApprovals": [
+      "Chiba University Graduate School of Medicine #1481"
+    ],
+    "DatasetDOI": "10.82901/nemar.on008198",
+    "ReferencesAndLinks": [
+      "doi:10.1111/ejn.70761"
+    ],
+    "SourceDatasets": [
+      {
+        "DOI": "doi:10.18112/openneuro.ds008198.v1.0.2",
+        "URL": "https://openneuro.org/datasets/ds008198/versions/1.0.2",
+        "Version": "1.0.2"
+      }
+    ],
+    "Version": "1.0.0"
+  },
+  "readme_content": "[![DOI](https://img.shields.io/badge/DOI-10.82901%2Fnemar.on008198-blue)](https://doi.org/10.82901/nemar.on008198)\n\n# Auditory N1/MMN during treadmill walking (passive frequency oddball)\n\nThis dataset contains raw EEG recordings from 22 healthy young adults performing a passive\nauditory frequency-oddball task in four within-participant conditions: sitting, treadmill\nwalking, walking while carrying a cup of water, and walking while carrying a mass- and\nfill-height-matched clay-filled cup. The study examines how the walking state, relative to\nsitting, modulates the early auditory N1 and mismatch negativity (MMN), and whether carrying\nliquid during walking produces additional modulation relative to the matched clay-carrying\ncontrol condition.\n\n## What is here\n\n- 22 participants × 4 conditions of raw continuous EEG in BrainVision format (88 recordings),\n  together with tone-onset events.\n- The concurrent postural/task condition is encoded with the BIDS `acq` entity: `acq-sit`,\n  `acq-walkfree`, `acq-walkwater`, and `acq-walkclay`. The task entity is `task-oddball`\n  throughout.\n- Events (`*_events.tsv`): `standard` is the standard complex tone (500/1000/1500-Hz partials);\n  `deviant` is a frequency deviant with all partials shifted ±10% (upward: 550/1100/1650 Hz;\n  downward: 450/900/1350 Hz). Upward and downward deviants were pooled under a single `deviant`\n  label in both the deposited events and the reported ERP analyses. Tone duration was 75 ms,\n  including 5-ms rise and fall times; SOA was 500 ± 10 ms; the nominal presentation level was 80 dB SPL, binaural.\n  Participants were instructed to ignore the sounds.\n- Acquisition: BioSemi ActiveTwo with 32 scalp EEG electrodes positioned according to the\n  international 10–20 system, sampled at 1024 Hz. BioSemi CMS/DRL common-mode feedback was used\n  during acquisition; the stored raw signals were not conventionally re-referenced online (the\n  reported analyses re-reference the 32 scalp electrodes to the common average offline). Each\n  recording also includes auxiliary channels: a bipolar EOG (leads `EOG1`, `EOG2`; type `eog`)\n  and, as reference-candidate channels, two mastoids (`M1`, `M2`) and one nose-tip (`Nz`)\n  (all type `misc`). The reported analyses used the 32 scalp EEG electrodes only. See each\n  `*_channels.tsv` for the exact channel names and BIDS channel types (one participant's\n  recordings provide the 32 scalp EEG channels only, without the auxiliary channels).\n\n## Reproducing the paper's reported statistics\n\nFor exact numerical reproduction of the principal analyses reported in the article, use\n`derivatives/reproducibility/erp_arrays_n22.mat`, the deposited kinematic outcome tables,\nand `per_subject_trial_counts_n22.csv`. The original ERP dataset underlies the principal\nSit versus Walk-Free N1-window interaction (+0.280 µV; F(1, 21) = 6.26).\nThe separate 1.0-Hz reprocessing reference in Table 3B (+0.326 µV) is used only for the\nfilter comparison; the corresponding filter and no-ICA ERP-array variants are available\nfrom the corresponding author on reasonable request.\nRe-running raw-to-ERP preprocessing can produce different ICA outputs and ERPs.\n\nThe raw dataset here is provided for transparency, independent reprocessing, and evaluation of\nalternative preprocessing choices.\n\n## Links\n\n- Analysis code for statistical reproduction from derived data:\n  https://github.com/KurayamaT/walking-eeg-n1-mmn\n- Raw wrist/L3 accelerometry: `sourcedata/kinematic/` (117 CSV files).\n- Reproducibility set: `derivatives/reproducibility/` in this dataset.\n- Article: Treadmill walking differentially modulates early auditory responses to standard\n  and deviant sounds. European Journal of Neuroscience. DOI: 10.1111/ejn.70761.\n\nThe kinematic long table and wide tables contain the same derived measurements in different\nlayouts. The CSV update prepared on 12 November 2026 synchronizes the long table with the\nwide tables used for Table 4B; no manuscript numerical result is changed.\n\n## License, ethics, and citation\n\n- License: CC0-1.0.\n- Ethics: the study was approved by the Chiba University Graduate School of Medicine\n  (approval no. 1481). The dataset contains de-identified data and was shared under the applicable\n  ethics approval and participant-consent framework.\n- Please cite both the article and the OpenNeuro dataset if these data are used.\n\n---\n\nThis dataset was organised according to BIDS using MNE-BIDS.\n\nAppelhoff, S., Sanderson, M., Brooks, T. L., van Vliet, M., Quentin, R., Holdgraf, C.,\nChaumon, M., Mikulan, E., Tavabi, K., Höchenberger, R., Welke, D., Brunner, C., Rockhill, A. P.,\nLarson, E., Gramfort, A., & Jas, M. (2019). MNE-BIDS: Organizing electrophysiological data into\nthe BIDS format and facilitating their analysis. *Journal of Open Source Software*, 4(44), 1896.\nhttps://doi.org/10.21105/joss.01896\n\nPernet, C. R., Appelhoff, S., Gorgolewski, K. J., Flandin, G., Phillips, C., Delorme, A., &\nOostenveld, R. (2019). EEG-BIDS, an extension to the brain imaging data structure for\nelectroencephalography. *Scientific Data*, 6, 103. https://doi.org/10.1038/s41597-019-0104-8",
+  "github_info": {
+    "repository_url": "https://github.com/nemarDatasets/on008198",
+    "exists": true,
+    "description": "Auditory N1/MMN during treadmill walking (passive frequency oddball)",
+    "created_at": "2026-11-16T02:00:58+00:00",
+    "updated_at": "2026-11-30T04:52:12+00:00",
+    "default_branch": "main"
+  },
+  "retrieval_status": {
+    "dataset_description": "not_found",
+    "readme": "not_found",
+    "repository": "success"
+  }
+}

@@ -1,0 +1,63 @@
+{
+  "dataset_id": "on009147",
+  "date_retrieved": "2026-12-06T11:10:25.358820+00:00",
+  "dataset_description": {
+    "Name": "Production effect in a remember/know paradigm: continuous EEG during study (aloud vs. silent reading) and recognition test",
+    "BIDSVersion": "1.9.0",
+    "DatasetType": "raw",
+    "License": "CC0",
+    "Authors": [
+      "Alexis Kulin",
+      "Kilian-Alexander Jahn",
+      "Angela Canda",
+      "Grit Herzmann"
+    ],
+    "Acknowledgements": "n/a",
+    "HowToAcknowledge": "Please cite the dataset DOI and the associated article: Kulin, A., Jahn, K.-A., Canda, A., & Herzmann, G. Production modulates neural correlates of memory encoding but not retrieval: ERP subsequent-memory and remember/know evidence for the production effect.",
+    "Funding": [
+      "No external funding"
+    ],
+    "EthicsApprovals": [
+      "The College of Wooster Human Subjects Research Committee, protocol 2025/06/1"
+    ],
+    "ReferencesAndLinks": [],
+    "GeneratedBy": [
+      {
+        "Name": "pe_bids_convert.py",
+        "Version": "1.0",
+        "Description": "Custom conversion from BrainVision/PyCorder and E-Prime exports using MNE-BIDS; the script is included in code/pe_bids_convert.py"
+      },
+      {
+        "Name": "MNE-BIDS",
+        "Version": "0.20.0"
+      },
+      {
+        "Name": "MNE-Python",
+        "Version": "1.13.2"
+      }
+    ],
+    "DatasetDOI": "10.82901/nemar.on009147",
+    "SourceDatasets": [
+      {
+        "DOI": "doi:10.18112/openneuro.ds009147.v1.0.0",
+        "URL": "https://openneuro.org/datasets/ds009147/versions/1.0.0",
+        "Version": "1.0.0"
+      }
+    ],
+    "Version": "1.0.0"
+  },
+  "readme_content": "[![DOI](https://img.shields.io/badge/DOI-10.82901%2Fnemar.on009147-blue)](https://doi.org/10.82901/nemar.on009147)\n\n# Production effect in a remember/know paradigm: continuous EEG during study (aloud vs. silent reading) and recognition test\n\nContinuous 31-channel EEG (actiCHamp, Brain Products; online reference Fp1, ground AFz) from\n38 participants performing a production-effect study phase (reading words aloud vs. silently,\ncued by ink colour) followed by a remember/know recognition test with 240 old and 120 new words.\nThe study and test phase of each participant are in a single continuous recording\n(sub-XX/eeg/sub-XX_task-productioneffect_eeg.vhdr). Trial information (word, condition, response, RT,\nsubsequent memory, signal-detection outcome) is in the *_events.tsv files.\n\nAssociated article: Kulin, A., Jahn, K.-A., Canda, A., & Herzmann, G. (submitted). Production\nmodulates neural correlates of memory encoding but not retrieval: ERP subsequent-memory and\nremember/know evidence for the production effect.\n\n## Participants\n38 right/left-handed undergraduate participants (participants.tsv). The ERP analyses in the\narticle are based on 28 participants; the 10 excluded recordings are included here with the\nreason for exclusion (participants.tsv: included_in_analysis, exclusion_reason).\n\n## Recording\n* Brain Products actiCHamp with active electrodes in an EasyCap cap at Fp1 (reference), Fp2, F7,\n  F3, Fz, F4, F8, FT9, FC5, FC1, FC2, FC6, FT10, T7, C3, Cz, C4, T8, TP9, CP5, CP1, CP2, CP6, TP10,\n  P7, P3, Pz, P4, P8, O1, Oz, O2; ground AFz; impedances below 15 kOhm (per-channel values at the\n  start of the session are in channels.tsv). No dedicated EOG was recorded; Fp1/Fp2 were used for\n  ocular correction in the article.\n* Sampling rate 500 Hz for all participants. sub-01 to sub-25 were recorded in June/July 2025\n  with the actiCHamp PyCorder software (base unit 5001; online band-pass 0.01-100 Hz as\n  reported in the article); sub-26 to sub-38 were recorded in January/February 2026 with\n  BrainVision Recorder 1.27 (actiCHamp base unit 5002; hardware DC-140 Hz, software filters\n  0.01-100 Hz as stored in the header). The per-file settings are in each eeg.json.\n* For some of the later sessions only a BrainVision Analyzer ASCII export of the raw-data\n  node was available; these were written back to binary IEEE_FLOAT_32 by the conversion\n  script (values in microvolts with three decimals). Each such file says so in its eeg.json\n  (SoftwareVersions) and in code/conversion_log.tsv (eeg_file_handling).\n* Electrode positions were not digitised; use the standard 10-20 positions for the labels.\n* Recording dates and clock times were removed from the BrainVision headers; the marker file\n  keeps all original markers (see below). Amplifier serial numbers are given in eeg.json.\n\n## Markers (in the .vmrk files)\nEach word is followed by three markers: the word code S101-S220 at word onset (value =\n100 + position of the word in its stimulus list), a condition marker about 50 ms later\n(S5 aloud, S6 silent, S7 new) and a phase marker about 100 ms later (S11 study, S12 test).\nTest-phase key presses are S3, S4, S9 and S10 for keys 2, 3, 8 and 9. The key-to-judgement\nmapping was counterbalanced (participants.tsv: response_key_mapping). events.tsv resolves all\nof this into plain-language columns and keeps only the word-onset and response markers.\n\n## Task timing\nStudy trial: fixation 500 ms, word 2000 ms (yellow or blue ink = read aloud or silently,\ncounterbalanced), blank 500 ms; 4 blocks of 60 words with self-paced breaks. Test trial:\nfixation 500 ms, word 2000 ms in black ink, then the remember/know/new options replaced the word\nand stayed until the key press, blank 500 ms; 6 blocks of 60 words.\n\n## Files\n* sub-XX/eeg/        BrainVision data + eeg.json, channels.tsv, events.tsv/json\n* sourcedata/        de-identified E-Prime trial exports (tab-separated) for every participant\n* stimuli/           word lists with lexical norms; practice words\n* code/              conversion script and per-participant conversion log\n* derivatives/       (if present) trial counts, behavioural measures and ERP mean amplitudes used\n                     in the article\n\n## Ethics and licence\nThe College of Wooster Human Subjects Research Committee, protocol 2025/06/1. Participants gave\nwritten informed consent to the sharing of de-identified data. The dataset is released under CC0.\n\n## Known issues\n* In some BrainVision Recorder sessions the response markers carried other values than S3/S4/S9/S10; they were identified trial by trial against the E-Prime log and are resolved in the response_key / response columns of events.tsv: sub-31 (S72=key 8, S73=key 9, S80=key 2); sub-33 (S3=key 2, S72=key 8, S73=key 9); sub-34 (S72=key 8, S73=key 9, S80=key 2).\n* For sub-35 the E-Prime log of the recorded run was not available; events.tsv was built from the EEG markers alone (word identity from the participant's list assignment, responses and response times from the response markers; no block numbers) and no E-Prime export is provided in sourcedata/.\n* Incomplete session: sub-38 (240 study and 182 test trials recorded).\n",
+  "github_info": {
+    "repository_url": "https://github.com/nemarDatasets/on009147",
+    "exists": true,
+    "description": "Production effect in a remember/know paradigm: continuous EEG during study (aloud vs. silent reading) and recognition test",
+    "created_at": "2026-11-30T22:01:03+00:00",
+    "updated_at": "2026-12-03T17:04:23+00:00",
+    "default_branch": "main"
+  },
+  "retrieval_status": {
+    "dataset_description": "not_found",
+    "readme": "not_found",
+    "repository": "success"
+  }
+}

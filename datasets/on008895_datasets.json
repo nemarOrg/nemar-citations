@@ -1,0 +1,53 @@
+{
+  "dataset_id": "on008895",
+  "date_retrieved": "2026-12-06T11:10:10.610016+00:00",
+  "dataset_description": {
+    "Name": "An EEG Dataset of Overt and Covert Speech Recorded with Tripolar Concentric Ring Electrodes",
+    "BIDSVersion": "1.9.0",
+    "DatasetType": "raw",
+    "License": "CC0",
+    "Authors": [
+      "Paras Qadir Memon",
+      "Shoaib Memon",
+      "Walter G. Besio",
+      "Charles W. Anderson"
+    ],
+    "HowToAcknowledge": "Please cite the data descriptor paper (citation to be added on publication) and the OpenNeuro dataset DOI.",
+    "ReferencesAndLinks": [
+      "https://doi.org/10.3390/s26134084",
+      "https://doi.org/10.3390/s26206587"
+    ],
+    "EthicsApprovals": [
+      "Institutional Review Board of the University of Rhode Island, protocol HU0809-045"
+    ],
+    "GeneratedBy": [
+      {
+        "Name": "MNE-BIDS",
+        "CodeURL": "https://mne.tools/mne-bids/"
+      }
+    ],
+    "DatasetDOI": "10.82901/nemar.on008895",
+    "SourceDatasets": [
+      {
+        "DOI": "doi:10.18112/openneuro.ds008895.v1.0.1",
+        "URL": "https://openneuro.org/datasets/ds008895/versions/1.0.1",
+        "Version": "1.0.1"
+      }
+    ],
+    "Version": "1.0.0"
+  },
+  "readme_content": "[![DOI](https://img.shields.io/badge/DOI-10.82901%2Fnemar.on008895-blue)](https://doi.org/10.82901/nemar.on008895)\n\nAn EEG Dataset of Overt and Covert Speech Recorded with Tripolar Concentric Ring Electrodes\n============================================================================================\n\nOverview\n--------\nEEG from 16 adult participants recorded with tripolar concentric ring electrodes (TCRE) while they\nnamed pictures aloud (overt speech) or silently (covert speech). Every TCRE provides two co-located\nsignals: a tripolar signal (an estimate of the surface Laplacian) and an emulated conventional disc\nsignal (recorded from the outer ring). The dataset therefore allows a direct comparison of Laplacian\nand conventional EEG recorded at the same scalp positions.\n\nParticipants\n------------\n16 adults (sub-01 to sub-16). participants.tsv lists gender, handedness,\nlanguage background, TCRE size (4 or 10 mm outer diameter), electrodes per array, EOG channels\nand run order. Participants are identified only by their BIDS labels.\n\nTask\n----\n4 runs of 50 trials per participant (200 trials), one condition per run: 2 overt runs and 2 covert\nruns; the run order differs between participants (participants.tsv, run_order).\nEach trial: a picture shown for 3.5 s, during which the participant named it aloud (overt) or\nsilently (covert), followed by a 2.5 s grey screen (rest).\nEvents: one marker at each picture onset, labelled Stimulus/Overt or Stimulus/Covert\n(events.tsv). The grey screen began 3.5 s after each marker; it has no marker of its own.\n\nRecording\n---------\nBrainAmp amplifier and BrainVision Recorder (Brain Products GmbH). Reference and ground on the right\nmastoid. Sampling rate 1000 Hz (sub-01) or 2500 Hz (all others); resolution 0.1 uV.\nHardware filters: high-pass 10 s time constant (0.016 Hz); low-pass 1000 Hz (40/42-channel recordings)\nor 250 Hz (56/64-channel recordings). No notch or software filter during recording.\nPower-line frequency 60 Hz.\n\nChannels\n--------\nTCRE k is recorded on channels 2k-1 and 2k:\n  odd channel  (2k-1) = tripolar (TCRE Laplacian) signal\n  even channel (2k)   = emulated disc signal of the same electrode (channel name ends in \"h\")\nThe channel names are placeholder labels from the recording software; they do NOT give the\nelectrode positions. Positions are given by the array layout below.\n\nThe electrodes form four arrays centred on F4, P6, F3 and P5 (10-10 system). Channels are ordered\nby array (F4, P6, F3, P5) and, within an array, from the lowest (most inferior) electrode upward.\n\n  Participants                       Electrodes per array   Array channels   EOG channels\n                                     (F4/P6/F3/P5)\n  sub-01                             5/5/5/5                1-40             none\n  sub-07, 08, 09, 14, 15, 16         5/5/5/5                1-40             41-42\n  sub-05, 06                         7/7/7/7                1-56             none\n  sub-02, 03, 04, 10                 8/8/8/8                1-64             none\n  sub-11, 12, 13                     8/7/8/8                1-62             63-64\n\nEOG channels: two standard disc electrodes (not TCREs), placed above and to the right of one eye,\nrecorded as the last two channels. They are labelled EOG in channels.tsv, so\nmne_bids.read_raw_bids loads them as EOG and picks=\"eeg\" excludes them.\n\nCode\n----\ncode/make_cleaned_epochs.py (with code/channel_sets.py) generates derivatives/cleaned-epochs from the\nraw data. The analysis code of the data descriptor is available at\nhttps://github.com/parasmemon/tcre-overt-covert-speech-eeg\n\nDerivatives\n-----------\nderivatives/cleaned-epochs: ready-to-use epochs (MNE .fif) of the array channels only\n(EOG channels removed): 60 Hz notch, 1-40 Hz band-pass (zero-phase FIR), epochs -0.5 to 2.5 s\naround each picture onset, baseline -0.5 to 0 s, original sampling rate, no rejection.\n100 overt and 100 covert epochs per participant. See derivatives/cleaned-epochs/README.\n\nLoading\n-------\n  from mne_bids import BIDSPath, read_raw_bids\n  raw = read_raw_bids(BIDSPath(subject=\"01\", task=\"OvertCovert\", datatype=\"eeg\", root=\".\"))\n  import mne\n  epochs = mne.read_epochs(\"derivatives/cleaned-epochs/sub-01/eeg/sub-01_task-OvertCovert_desc-cleaned_epo.fif\")\n\nNotes\n-----\n- Absolute amplitudes differ between tripolar and disc signals; compare them with relative\n  (scale-free) measures such as relative band power, percentage change or correlation.\n- Each run contains only one condition, so overt/covert comparisons are also comparisons between runs.\n- Participants often began naming soon after picture onset; speech-related muscle activity is\n  present in overt trials.\n\nReferences\n----------\nMemon, P.Q.; Anderson, C.; Memon, Z.Q.; Memon, S.; Qadir, A. Comparative Analysis of Tri-Polar Concentric\nRing and Conventional Electrodes for Overt and Covert Speech. Sensors 2026, 26, 4084.\nhttps://doi.org/10.3390/s26134084\n\nMemon, P.Q.; Anderson, C.W.; Memon, S. Overt and Covert Speech-State Classification from Tripolar\nConcentric Ring Electrode EEG: A 4 mm and 10 mm Configuration Study. Sensors 2026, 26, 6587.\nhttps://doi.org/10.3390/s26206587\n\nAppelhoff, S., et al. (2019). MNE-BIDS: Organizing electrophysiological data into the BIDS format and\nfacilitating their analysis. Journal of Open Source Software 4, 1896. https://doi.org/10.21105/joss.01896\n\nPernet, C. R., et al. (2019). EEG-BIDS, an extension to the brain imaging data structure for\nelectroencephalography. Scientific Data 6, 103. https://doi.org/10.1038/s41597-019-0104-8\n",
+  "github_info": {
+    "repository_url": "https://github.com/nemarDatasets/on008895",
+    "exists": true,
+    "description": "An EEG Dataset of Overt and Covert Speech Recorded with Tripolar Concentric Ring Electrodes",
+    "created_at": "2026-11-16T20:31:04+00:00",
+    "updated_at": "2026-12-02T04:46:27+00:00",
+    "default_branch": "main"
+  },
+  "retrieval_status": {
+    "dataset_description": "not_found",
+    "readme": "not_found",
+    "repository": "success"
+  }
+}

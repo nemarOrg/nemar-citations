@@ -1,0 +1,73 @@
+{
+  "dataset_id": "nm000441",
+  "date_retrieved": "2026-12-06T11:08:35.398302+00:00",
+  "dataset_description": {
+    "Name": "STN LFPs from Parkinson's patients during stepping in place",
+    "BIDSVersion": "1.10.0",
+    "DatasetType": "derivative",
+    "Version": "1.0.4",
+    "License": "CC-BY-NC-SA-4.0",
+    "Authors": [
+      "Petra Fischer",
+      "Peter Brown",
+      "Huiling Tan"
+    ],
+    "Acknowledgements": "Version-specific license evidence: The downloaded 2019 archive (STN_LFPs_Stepping.zip, doi:10.5287/bodleian:M81wpxae8) ships License.txt (sha256 9f2cdcf76f541eec5fd87d1a192aff4795c6d0ed787c24626957d7437d31f9fa, retained at sourcedata/bndu/License.txt) containing the full CC BY-NC-SA 4.0 legal code ('Attribution-NonCommercial-ShareAlike 4.0 International'), matching Oxford University Research Archive DataCite metadata (https://creativecommons.org/licenses/by-nc-sa/4.0/legalcode.txt), whereas the MRC BNDU webpage lists CC BY-SA 4.0. The more restrictive archive/deposit license (CC-BY-NC-SA-4.0) is preserved here.",
+    "HowToAcknowledge": "Cite the dataset (Fischer P, Brown P, Tan H. University of Oxford, 2019, doi:10.5287/bodleian:M81wpxae8) and Fischer P, et al. (2018) Alternating Modulation of Subthalamic Nucleus Beta Oscillations during Stepping. J Neurosci 38(22):5111-5121, doi:10.1523/JNEUROSCI.3596-17.2018.",
+    "Funding": [
+      "Medical Research Council (MR/P012272/1, MC_UU_12024/1)",
+      "Parkinson's UK",
+      "The Monument Trust"
+    ],
+    "EthicsApprovals": [
+      "The study was approved by the local ethics committee and patients gave informed written consent before the recording."
+    ],
+    "ReferencesAndLinks": [
+      "https://doi.org/10.5287/bodleian:M81wpxae8",
+      "https://doi.org/10.1523/JNEUROSCI.3596-17.2018",
+      "Tan H, Fischer P, Shah SA, Vidaurre D, Woolrich M, Brown P (2018). Decoding Movement States in Stepping Cycles Based on Subthalamic LFPs in Parkinsonian Patients. Conf Proc IEEE Eng Med Biol Soc 2018:1384-1387.",
+      "https://data.mrc.ox.ac.uk/data-set/stn-lfps-parkinsons-patients-during-stepping-place"
+    ],
+    "Keywords": [
+      "subthalamic nucleus",
+      "local field potential",
+      "beta oscillations",
+      "stepping",
+      "gait",
+      "Parkinson's disease",
+      "deep brain stimulation"
+    ],
+    "SourceDatasets": [
+      {
+        "DOI": "10.5287/bodleian:M81wpxae8",
+        "URL": "https://data.mrc.ox.ac.uk/data-set/stn-lfps-parkinsons-patients-during-stepping-place",
+        "Version": "2019 release (STN_LFPs_Stepping.zip)"
+      }
+    ],
+    "GeneratedBy": [
+      {
+        "Name": "Authors' processing",
+        "Description": "TMSi Porti monopolar recordings at 2048 Hz re-referenced to bipolar neighbouring-contact pairs, 1 Hz high-pass filtered and released at 1000 Hz; artefact-contaminated bipolar channels excluded; outlier steps removed or tagged (Description.txt; Fischer et al. 2018)."
+      },
+      {
+        "Name": "b3w12_convert_stepping.py",
+        "Description": "Repackaging to BrainVision float32 µV with values unchanged; heel-strike and video-cue events with block, outlier and soundOn columns; code in code/."
+      }
+    ],
+    "DatasetDOI": "10.82901/nemar.nm000441"
+  },
+  "readme_content": "[![DOI](https://img.shields.io/badge/DOI-10.82901%2Fnemar.nm000441-blue)](https://doi.org/10.82901/nemar.nm000441)\n\n# STN LFPs from Parkinson's patients during stepping in place\n\n## What this dataset is\n\nBIDS (derivative) iEEG dataset: STN LFPs from Parkinson's patients during stepping in place. This deposit contains 13 participant(s); 16 iEEG recording(s); task(s): stepsitting, stepstanding. Source record: https://data.mrc.ox.ac.uk/data-set/stn-lfps-parkinsons-patients-during-stepping-place.\nLocal field potentials from the subthalamic nucleus (STN) of 13 patients with Parkinson's disease, recorded a few days after\nDBS surgery while the leads were externalised. Patients stepped in place while seated (and three of them also while\nstanding), synchronising their steps to a walking cartoon man in a looped video. In some blocks a metronome sound marked each\nvideo heel strike (soundOn). Heel strikes were recorded with foot pedals or force plates. The data were first analysed in\nFischer et al. (2018); decoding analyses are in Tan et al. (2018).\n\nTHIS IS A DERIVATIVE DATASET. The authors recorded monopolar LFPs at 2048 Hz (TMSi Porti, common reference, ground at the\nwrist), built bipolar signals from neighbouring contacts, high-pass filtered them at 1 Hz and released them at 1000 Hz.\nChannels with strong artefacts were excluded by the authors, so the number of bipolar channels differs between patients.\nThe values are repackaged unchanged.\n\n\n## Citation and contact\n\nPetra Fischer, Peter Brown, Huiling Tan. \"STN LFPs from Parkinson's patients during stepping in place\". https://data.mrc.ox.ac.uk/data-set/stn-lfps-parkinsons-patients-during-stepping-place. This deposit is a signal-identical BIDS conversion of that release.\n\n## Source\n- Fischer P, Brown P, Tan H. \"STN LFPs from Parkinson's patients during stepping in place\". University of Oxford (MRC Brain\n  Network Dynamics Unit data sharing platform), 2019. doi:10.5287/bodleian:M81wpxae8\n- Fischer P, Chen CC, Chang YJ, Yeh CH, Pogosyan A, Herz DM, Cheeran B, Green AL, Aziz TZ, Hyam J, Little S, Foltynie T,\n  Limousin P, Zrinzo L, Hasegawa H, Samuel M, Ashkan K, Brown P, Tan H (2018). Alternating Modulation of Subthalamic Nucleus\n  Beta Oscillations during Stepping. J Neurosci 38(22):5111-5121. doi:10.1523/JNEUROSCI.3596-17.2018\n- Tan H, Fischer P, Shah SA, Vidaurre D, Woolrich M, Brown P (2018). Decoding Movement States in Stepping Cycles Based on\n  Subthalamic LFPs in Parkinsonian Patients. Conf Proc IEEE Eng Med Biol Soc 2018:1384-1387.\n- Funding (record): Medical Research Council (MR/P012272/1, MC_UU_12024/1), Parkinson's UK, The Monument Trust.\n\n## Licence\nCC BY-NC-SA 4.0. The sources disagree (checked Oct 2026):\n- License.txt inside the released zip (copy in sourcedata/bndu/) is the CC BY-NC-SA 4.0 legal code; its first line reads\n  \"Attribution-NonCommercial-ShareAlike 4.0 International\".\n- The archive record that the DOI resolves to (Oxford University Research Archive, doi:10.5287/bodleian:M81wpxae8) states under\n  \"Terms of use\": \"Licence: CC Attribution-NonCommercial-ShareAlike (CC BY-NC-SA)\"; its DataCite metadata gives the\n  rights as \"Bespoke licence\" with the URI https://creativecommons.org/licenses/by-nc-sa/4.0/legalcode.txt.\n- The MRC BNDU data-sharing page of the dataset (https://data.mrc.ox.ac.uk/data-set/stn-lfps-parkinsons-patients-during-stepping-place) states under \"Terms\":\n  \"Attribution-ShareAlike 4.0 International (CC BY-SA 4.0)\".\nWe apply CC-BY-NC-SA-4.0, backed by the archive's verbatim `sourcedata/bndu/License.txt` (SHA-256 `9f2cdcf76f541eec5fd87d1a192aff4795c6d0ed787c24626957d7437d31f9fa`) and ORA record metadata (`doi:10.5287/bodleian:M81wpxae8`, URI `https://creativecommons.org/licenses/by-nc-sa/4.0/legalcode.txt`).\n\n## Contents\n- 13 patients (`sub-01`..`sub-13` = release P1..P13), 16 recordings, 2.06 h at 1000 Hz:\n  `task-stepsitting` for every patient and `task-stepstanding` for sub-11, sub-12 and sub-13.\n- Each file is one continuous signal of 148-734 s that covers all stepping blocks (~40 s each) and the pauses between them.\n  The release removed outlier heel strikes from the event lists ('gaps between consecutive heel strikes'); the signal itself\n  was not cut. The video cues are spaced regularly inside every block, and no discontinuity common to all channels was found.\n- Channels: bipolar STN LFPs (type DBS, µV), labelled as released (e.g. L1L2 = left contacts 1 and 2; L1L3, L3L6, R5R6 where\n  a contact in between was flat). Release `bestChannels` (highest 20-30 Hz step-related modulation) are marked in\n  channels.tsv. Units: Description.txt does not state them; Fischer et al. (2018) report these signals in µV.\n- Exact-zero spans of at least 50 samples occur in three recordings: sub-07 stepsitting (63 spans in 5 of 6 channels, 83.1 s\n  summed over channels), sub-12 stepsitting (21 spans in 5 of 5 channels, 4.5 s) and sub-12 stepstanding (8 spans in 2 of 5\n  channels, 2.3 s); counts and durations per channel are in channels.tsv (status_description). They are identical, span for\n  span, in the released .mat files. Outside the spans these 12 channels stay within +/-50 µV (max 49.75-50.00 µV), and 80 of\n  the 90 spans not at the file start begin right after a sample of 45-50 µV, while 33 of the 79 channels in the other 13\n  recordings exceed 50 µV (up to 371 µV). This suggests the authors set stretches beyond +/-50 µV to zero; the release does\n  not document it.\n- events.tsv: patient heel strikes (`heel_strike_right/left`) and video heel-strike cues (`video_cue_right/left`), with the\n  release's block number, outlier tag (1 = exclude) and soundOn flag. The authors advise against analysing power below 10 Hz\n  (more prone to artefacts).\n- electrodes.tsv: the contacts used by the bipolar channels, with x, y, z = n/a, hemisphere, target (STN) and lead model.\n  No coordinates are released.\n- participants.tsv: age, sex, dominant hand, preoperative UPDRS-III OFF/ON, disease duration, main symptom, levodopa\n  equivalent dose and lead model from Fischer et al. (2018) Table 1. We matched Table 1 ID n to release file Pn. Three\n  checks agree with this: standing recordings exist exactly for IDs 11-13 (marked '+'), octopolar contact labels (5-8) occur\n  exactly for the Boston Scientific IDs 3, 4, 8, 10 and 11, and soundOn blocks occur exactly for IDs 3-11 (marked '*').\n  The one exception: the P12 standing file has soundOn blocks although Table 1 lists standing as soundOff only.\n  Medication: patients took their usual dopaminergic medication; recorded 3-7 days after surgery (paper).\n\n## sourcedata/bndu\nDescription.txt, License.txt, the two MATLAB scripts and the 16 original .mat files. The only change is the MAT header\n'Created on' date (file export, 2019-02), whose day is set to 01. The data bytes are unchanged (checked). SHA-256 of the\noriginal and edited files: code/conversion_report.json.\n\n## Privacy\nNo names, hospital identifiers or recording dates are in the release.\n\n## Ethics\n\nThe study was approved by the local ethics committee and patients gave informed written consent before the recording.\n\nSource (verbatim, Participants, UK cohort): Fischer P et al. (2018), Alternating modulation of subthalamic nucleus beta oscillations during stepping, J Neurosci, doi:10.1523/JNEUROSCI.3596-17.2018 (PMC5977446; the paper cited by the source Description.txt: Fischer et al., JNeurosci, 2018).\n\n## Licence and ethics status (2026-12-02)\n\n- Licence recorded for this deposit: CC-BY-NC-SA-4.0 (matching the open licence stated by the source record).\n- Ethics approvals recorded in dataset_description.json: The study was approved by the local ethics committee and patients gave informed written consent before the recording..\n\n## At a glance\n\n- 13 participant(s); task(s): stepsitting, stepstanding (conversion is signal-identical; details in Conversion below).\n\n## Conversion\n\nConverted to BIDS iEEG (`DatasetType`: `derivative`) using Authors' processing, b3w12_convert_stepping.py without altering the underlying signal values. Sidecar sampling frequency: 1000.0 Hz.\n",
+  "github_info": {
+    "repository_url": "https://github.com/nemarDatasets/nm000441",
+    "exists": true,
+    "description": "STN LFPs from Parkinson's patients during stepping in place",
+    "created_at": "2026-10-08T12:17:21+00:00",
+    "updated_at": "2026-12-04T04:11:11+00:00",
+    "default_branch": "main"
+  },
+  "retrieval_status": {
+    "dataset_description": "not_found",
+    "readme": "not_found",
+    "repository": "success"
+  }
+}

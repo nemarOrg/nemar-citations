@@ -1,7 +1,7 @@
 {
   "dataset_id": "on003421",
-  "num_citations": 0,
-  "date_last_updated": "2026-11-18T11:37:39.242992+00:00",
+  "num_citations": 3,
+  "date_last_updated": "2026-12-06T11:16:55.933667+00:00",
   "metadata": {
     "total_cumulative_citations": 0,
     "fetch_date": "2026-11-18T11:37:39.242992+00:00",
@@ -65,13 +65,106 @@
       {
         "funder_name": "National Council for Scientific Research (CNRS) Lebanon"
       }
-    ]
+    ],
+    "searched_accessions": [
+      "on003421",
+      "ds003421"
+    ],
+    "num_accession_mentions": 3,
+    "num_dataset_citations": 3,
+    "num_datapaper_citations": 0
   },
-  "citation_details": [],
+  "citation_details": [
+    {
+      "title": "BIDSAlign: a library for automatic merging and preprocessing of multiple EEG repositories",
+      "author": "Andrea Zanola, Federico Del Pup, Camillo Porcaro, Manfredo Atzori",
+      "venue": "Journal of Neural Engineering",
+      "year": 2024,
+      "url": "https://doi.org/10.1088/1741-2552/ad6a8c",
+      "cited_by": 10,
+      "abstract": "Objective. This study aims to address the challenges associated with data-driven electroencephalography (EEG) data analysis by introducing a standardised library calledBIDSAlign. This library efficiently processes and merges heterogeneous EEG datasets from different sources into a common standard template. The goal of this work is to create an environment that allows to preprocess public datasets in order to provide data for the effective training of deep learning (DL) architectures.Approach.The library can handle both Brain Imaging Data Structure (BIDS) and non-BIDS datasets, allowing the user to easily preprocess multiple public datasets. It unifies the EEG recordings acquired with different settings by defining a common pipeline and a specified channel template. An array of visualisation functions is provided inside the library, together with a user-friendly graphical user interface to assist non-expert users throughout the workflow. Main results.BIDSAlign enables the effective use of public EEG datasets, providing valuable medical insights, even for non-experts in the field. Results from applying the library to datasets from OpenNeuro demonstrate its ability to extract significant medical knowledge through an end-to-end workflow, facilitating group analysis, visual comparison and statistical testing.Significance.BIDSAlign solves the lack of large EEG datasets by aligning multiple datasets to a standard template. This unlocks the potential of public EEG data for training DL models. It paves the way to promising contributions based on DL to clinical and non-clinical EEG research, offering insights that can inform neurological disease diagnosis and treatment strategies.",
+      "doi": "10.1088/1741-2552/ad6a8c",
+      "pmid": "39094617",
+      "openalex_id": "W4401241917",
+      "source_doi": null,
+      "source_relation": null,
+      "discovery_backend": "openalex",
+      "discovery_method": "accession_mention",
+      "matched_accession": "ds003421",
+      "confidence_scoring": {
+        "confidence_score": 0.6106965458393098,
+        "similarity_score": 0.5287415981292725,
+        "citation_text_length": 1722,
+        "dataset_text_length": 2241,
+        "scoring_method": "sentence_transformers",
+        "model_used": "Qwen/Qwen3-Embedding-0.6B"
+      }
+    },
+    {
+      "title": "Toxares koreanus sp. nov. – a new Toxares species from South Korea (Hymenoptera, Braconidae, Aphidiinae)",
+      "author": "Sangjin Kim, Željko Tomanović, Andjeljko Petrović, Jelisaveta Čkrkić, Gyeonghyoen Lee, Jongok Lim, Hyojoong Kim",
+      "venue": "Journal of Hymenoptera Research",
+      "year": 2022,
+      "url": "https://doi.org/10.3897/jhr.92.84146",
+      "cited_by": 6,
+      "abstract": "The genus Toxares Haliday, 1840 is a small taxon of Aphidiinae, consisting four valid species in the world. One Toxares species is recorded as new to science from South Korea, in this study. Descriptions and illustrations of the new species,T. koreanus sp. nov., are provided, together with their mitochondrial cytochrome c oxidase subunit I(COI) and D2 region of the nuclear gene for28S rRNA(28S) sequences. The phylogenetic tree reconstructed using a combination of COI and28Srevealed the phylogenetic position of the genus Toxares within Aphidiinae.",
+      "doi": "10.3897/jhr.92.84146",
+      "pmid": null,
+      "openalex_id": "W4293550506",
+      "source_doi": null,
+      "source_relation": null,
+      "discovery_backend": "openalex",
+      "discovery_method": "accession_mention",
+      "matched_accession": "on003421",
+      "confidence_scoring": {
+        "confidence_score": 0.11946944128721955,
+        "similarity_score": 0.10343674570322037,
+        "citation_text_length": 837,
+        "dataset_text_length": 2241,
+        "scoring_method": "sentence_transformers",
+        "model_used": "Qwen/Qwen3-Embedding-0.6B"
+      }
+    },
+    {
+      "title": "LaBraM at Scale: Scaling Data and Models for EEG Pretraining",
+      "author": "Junyu Pan, Ruicheng Yin, Bao‐Liang Lu, Dongsheng Li, Wei‐Long Zheng, Yansen Wang",
+      "venue": "arXiv",
+      "year": 2026,
+      "url": "https://doi.org/10.48550/arxiv.2611.03165",
+      "cited_by": 0,
+      "abstract": "LaBraM, an early EEG foundation model, demonstrated that large-scale EEG pretraining can yield strong representations for diverse downstream tasks. Building on this foundation, we expand pretraining data and model capacity while retaining its core encoder and objective. We train ten encoders with 5.8 million to 1.97 billion parameters on three EEG collections spanning 25,067 to 79,910 hours, adapting signal preparation and training to heterogeneous recordings. Across 23 tasks, Atom-L* reaches 59.05% mean balanced accuracy at its best evaluated full fine-tuning (Full-FT) checkpoint, 3.61 percentage points above the strongest baseline EEG foundation model. Quark-G leads linear probing (LP) at 54.33%, a 1.24-point margin. Both also lead average task rank. At the last evaluated checkpoints, larger encoders improve Full-FT more consistently than LP, and stronger LP does not guarantee stronger Full-FT. Preserving patch structure improves LP over average pooling. Data-fraction experiments suggest capacity-dependent saturation, while checkpoint trajectories show that downstream performance can decline as pretraining loss falls. Joint classification with a shared Qwen3 readout reaches 50.50% with Molecule-H and Qwen3-8B; increasing language-model size provides no consistent gain. These results demonstrate the value of scaling LaBraM and the importance of matching pretraining scale to downstream adaptation.",
+      "doi": "10.48550/arxiv.2611.03165",
+      "pmid": null,
+      "openalex_id": "W7225188755",
+      "source_doi": null,
+      "source_relation": null,
+      "discovery_backend": "openalex",
+      "discovery_method": "accession_mention",
+      "matched_accession": "ds003421",
+      "confidence_scoring": {
+        "confidence_score": 0.47624979168176657,
+        "similarity_score": 0.4123374819755554,
+        "citation_text_length": 1604,
+        "dataset_text_length": 2241,
+        "scoring_method": "sentence_transformers",
+        "model_used": "Qwen/Qwen3-Embedding-0.6B"
+      }
+    }
+  ],
   "confidence_scoring": {
     "model_used": "Qwen/Qwen3-Embedding-0.6B",
-    "scoring_date": "2026-11-18T12:27:16.647045+00:00",
+    "scoring_date": "2026-12-06T11:21:54.277891+00:00",
     "dataset_text_length": 2241,
-    "num_citations_scored": 0
+    "num_citations_scored": 3,
+    "summary_stats": {
+      "mean_confidence": 0.4021385929360986,
+      "median_confidence": 0.47624979168176657,
+      "std_confidence": 0.20727657754201664,
+      "min_confidence": 0.11946944128721955,
+      "max_confidence": 0.6106965458393098,
+      "high_confidence_count": 0,
+      "medium_confidence_count": 2,
+      "low_confidence_count": 1
+    }
   }
 }

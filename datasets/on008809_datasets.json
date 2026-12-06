@@ -1,0 +1,49 @@
+{
+  "dataset_id": "on008809",
+  "date_retrieved": "2026-12-06T11:10:06.990662+00:00",
+  "dataset_description": {
+    "Name": "ChineseInnerSpeech_HI",
+    "BIDSVersion": "1.7.0",
+    "DatasetType": "raw",
+    "Authors": [
+      "EEG study team"
+    ],
+    "Funding": [
+      "Masked for double-blind review"
+    ],
+    "EthicsApprovals": [
+      "Approved by the Institutional Review Board (masked for review)"
+    ],
+    "GeneratedBy": [
+      {
+        "Name": "MNE-BIDS",
+        "Version": "0.17.0",
+        "CodeURL": "https://mne.tools/mne-bids/"
+      }
+    ],
+    "DatasetDOI": "10.82901/nemar.on008809",
+    "License": "CC0",
+    "SourceDatasets": [
+      {
+        "DOI": "doi:10.18112/openneuro.ds008809.v1.0.1",
+        "URL": "https://openneuro.org/datasets/ds008809/versions/1.0.1",
+        "Version": "1.0.1"
+      }
+    ],
+    "Version": "1.0.0"
+  },
+  "readme_content": "[![DOI](https://img.shields.io/badge/DOI-10.82901%2Fnemar.on008809-blue)](https://doi.org/10.82901/nemar.on008809)\n\n# ChineseInnerSpeech-HI: Dataset Description\n\n## 1. Dataset Overview\n\n`ChineseInnerSpeech-HI` is a visual and auditory Chinese inner-speech EEG dataset organized according to the BIDS directory structure. The root-level metadata declares:\n\n- `Name`: Visual and Audio Word-Phrase EEG Dataset;\n- `BIDSVersion`: 1.0.0;\n- `DatasetType`: raw;\n- Participants: `sub-01` through `sub-13`, 13 in total;\n- Each participant has two sessions: `ses-audio` and `ses-visual`;\n- Each session has 5 word-experiment runs (`acq-word`, run 01--05) and 1 phrase-experiment run (`acq-phrase`, run 06);\n- Each BrainVision recording is continuous EEG; example metadata specify 63 EEG channels, a 1000 Hz sampling rate, Brain Products equipment, and 50 Hz power-line frequency.\n\nThe current directory check found 156 groups of BrainVision files (each group contains `.eeg`, `.vhdr`, and `.vmrk`), totaling 1226 files and approximately 40GB; the original `.eeg` binary files are approximately 40.44 GB in total. The `derivatives/` directory may currently be empty; it is the target location for preprocessing caches and model outputs.\n\n## 2. Dataset Availability Statement\n\n- The current source directory has complete BIDS root files, 13 participant directories, 26 session directories, and 156 word/phrase EEG acquisition records; each record can be read as a BrainVision three-file set.\n- Each acquisition record has been checked for accompanying `_eeg.json`, `_events.json`, `_events.tsv`, and `_channels.tsv` files; the session level has `scans.tsv`, and electrode coordinates have `electrodes.tsv` and `coordsystem.json`.\n- The data are suitable for use with MNE's BrainVision reader and this project's `code/processing.py` for preprocessing; preprocessing generates Epoch caches written to `derivatives/`.\n- The BIDS Validator was not run this time, and the 156 binary records were not loaded individually; therefore, “available” here is a statement about directory structure and file pairing, not a guarantee of signal quality or event quality for every record.\n- In `participants.tsv`, `age`, `sex`, `hand`, `weight`, and `height` are `n/a` for all 13 participants; demographic stratification cannot be performed on this basis.\n- The BIDS metadata do not define the gender meaning of the `S101--S120` and `S201--S220` event prefixes. Any gender-group analysis must check the original stimulus logs and record the mapping in the result configuration.\n- The current directory does not provide an explicit license, ethics approval text, or public redistribution terms. Before use, sharing, publication, or secondary development, authorization from the data provider should be obtained, and applicable ethics and privacy requirements should be followed.\n\n## 3. Complete Directory Layout\n\nAfter the code is placed in `code/`, the recommended dataset root directory is as follows:\n\n```text\nChineseInnerSpeech-HI/\n├── dataset_description.json\n├── participants.json\n├── participants.tsv\n├── README.md                       Dataset description (this file can serve as a rewritten version)\n├── code/                           Top-level project code subdirectory\n│   ├── eegnet_training_common.py\n│   ├── processing.py\n│   ├── words_20class_train.py\n│   ├── words_half_full.py\n│   ├── words_gender.py\n│   ├── words_embeddings.py\n│   └── phrase_composition_map.csv\n├── sub-01/ ... sub-13/\n│   ├── ses-audio/\n│   │   ├── sub-XX_ses-audio_scans.tsv\n│   │   └── eeg/\n│   │       ├── *_task-audio_acq-word_run-01..05_eeg.eeg\n│   │       ├── *_task-audio_acq-word_run-01..05_eeg.vhdr\n│   │       ├── *_task-audio_acq-word_run-01..05_eeg.vmrk\n│   │       ├── *_task-audio_acq-word_run-01..05_eeg.json\n│   │       ├── *_task-audio_acq-word_run-01..05_events.tsv/json\n│   │       ├── *_task-audio_acq-word_run-01..05_channels.tsv\n│   │       ├── *_task-audio_acq-phrase_run-06_eeg.eeg/vhdr/vmrk/json\n│   │       ├── *_task-audio_acq-phrase_run-06_events.tsv/json\n│   │       ├── *_task-audio_acq-phrase_run-06_channels.tsv\n│   │       ├── *_acq-word_space-CapTrak_electrodes.tsv\n│   │       ├── *_acq-word_space-CapTrak_coordsystem.json\n│   │       ├── *_acq-phrase_space-CapTrak_electrodes.tsv\n│   │       └── *_acq-phrase_space-CapTrak_coordsystem.json\n│   └── ses-visual/                  Same structure as ses-audio, with visual as the task\n│       ├── sub-XX_ses-visual_scans.tsv\n│       └── eeg/ (the same word/phrase, BrainVision, and BIDS accompanying files)\n└── derivatives/                     Preprocessing, model, metric, and audit outputs\n```\n\nHere, `XX` is the two-digit participant number. The extension count in the actual source directory is: 156 `.eeg`, 156 `.vhdr`, 156 `.vmrk`, 156 `_eeg.json`, 156 `_events.json`, 156 `_events.tsv`, 156 `_channels.tsv`, 52 `electrodes.tsv`, 52 `coordsystem.json`, and 26 `scans.tsv`, plus root-level metadata files.\n\n## 4. Root-Level Metadata\n\n### `dataset_description.json`\n\nRecords the dataset name, BIDS version, `raw` type, and metadata generated by MNE-BIDS. The open license is CCO\n\n### `participants.json` and `participants.tsv`\n\nField definitions include:\n\n| Field | Meaning | Current value status |\n| --- | --- | --- |\n| `participant_id` | Participant identifier | `sub-01`--`sub-13` |\n| `age` | Age at testing, in years | All `n/a` |\n| `sex` | Biological sex, theoretical levels F/M | All `n/a` |\n| `hand` | Handedness, R/L/A | All `n/a` |\n\n## 5. Tasks and Events\n\n### Visual and Auditory Word Tasks\n\n`ses-visual` uses `task-visual`, and `ses-audio` uses `task-audio`. In each session, `run-01` through `run-05` are word tasks; by default, the code interprets the target labels as 20 word classes numbered 1--20.\n\n### Phrase Task\n\n`run-06` is the phrase acquisition; the event-label range is defined by the original event table. The composition experiment in the code uses `code/phrase_composition_map.csv` to map phrase labels 31--40 to two word labels:\n\n```csv\nlabel,text,word_labels\n31,吃饭,\"11 8\"\n32,拿药,\"12 7\"\n33,买水,\"13 1\"\n34,读书,\"14 2\"\n35,穿衣服,\"15 9\"\n36,大门,\"16 3\"\n37,新电话,\"17 4\"\n38,老朋友,\"19 5\"\n39,小杯,\"18 6\"\n40,年轻人,\"20 10\"\n```\n\nThis CSV is an auxiliary label/text file for the composition experiment, not an original EEG acquisition file. The experiment in `words_embeddings.py` combines isolated-word EEG with phrase-text embeddings and should not be interpreted as “EEG recordings under real phrase stimulation”; real phrase EEG should be analyzed directly from the `acq-phrase_run-06` files.\n\n## 6. File Pairing for an Individual Record\n\nThe core files for each acquisition run are:\n\n```text\n*_eeg.vhdr       BrainVision header file, entry point for reading\n*_eeg.vmrk       BrainVision event marker file\n*_eeg.eeg        BrainVision binary signal\n*_eeg.json       EEG acquisition parameters\n*_events.tsv     BIDS event table\n*_events.json    Event field definitions\n*_channels.tsv   Channel names, types, units, status, and sampling rate\n```\n\nElectrode spatial information is located in the session's `eeg/` directory, appearing as pairs of `electrodes.tsv` and `coordsystem.json`; the session acquisition inventory is in `*_scans.tsv`.\n\n## 7. Connection with the Code\n\nAfter placing the code in the root-level `code/` directory, preprocessing and training read by default from:\n\n```text\nsub-XX/ses-audio/eeg/\nsub-XX/ses-visual/eeg/\n```\n\nDefault output is written to:\n\n```text\nderivatives/\n```\nCode link: https://anonymous.4open.science/r/EEGdata-0D84/\n",
+  "github_info": {
+    "repository_url": "https://github.com/nemarDatasets/on008809",
+    "exists": true,
+    "description": "ChineseInnerSpeech_HI",
+    "created_at": "2026-11-13T14:00:59+00:00",
+    "updated_at": "2026-12-03T16:53:14+00:00",
+    "default_branch": "main"
+  },
+  "retrieval_status": {
+    "dataset_description": "not_found",
+    "readme": "not_found",
+    "repository": "success"
+  }
+}

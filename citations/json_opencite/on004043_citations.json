@@ -1,7 +1,7 @@
 {
   "dataset_id": "on004043",
-  "num_citations": 55,
-  "date_last_updated": "2026-12-04T12:00:52.047408+00:00",
+  "num_citations": 57,
+  "date_last_updated": "2026-12-06T11:17:35.283616+00:00",
   "metadata": {
     "total_cumulative_citations": 689,
     "fetch_date": "2026-12-04T12:00:52.047408+00:00",
@@ -88,7 +88,14 @@
         "funder_name": "Medical Research Council",
         "award_number": "SUAG/052/G101400"
       }
-    ]
+    ],
+    "searched_accessions": [
+      "on004043",
+      "ds004043"
+    ],
+    "num_accession_mentions": 2,
+    "num_dataset_citations": 6,
+    "num_datapaper_citations": 51
   },
   "citation_details": [
     {
@@ -135,7 +142,9 @@
         "dataset_text_length": 1380,
         "scoring_method": "sentence_transformers",
         "model_used": "Qwen/Qwen3-Embedding-0.6B"
-      }
+      },
+      "mentions_accession": true,
+      "matched_accession": "ds004043"
     },
     {
       "title": "Visual Representations: Insights from Neural Decoding",
@@ -1354,22 +1363,74 @@
         "dataset_text_length": 1380,
         "scoring_method": "sentence_transformers",
         "model_used": "Qwen/Qwen3-Embedding-0.6B"
+      },
+      "mentions_accession": true,
+      "matched_accession": "ds004043"
+    },
+    {
+      "title": "Predicting Cognitive Tasks from Single-Channel EEG through Task-Semantic Alignment",
+      "author": "Ryota Kanai",
+      "venue": "arXiv",
+      "year": 2026,
+      "url": "https://doi.org/10.48550/arxiv.2610.15104",
+      "cited_by": 0,
+      "abstract": "Studies of data scaling in electroencephalography (EEG) and related noninvasive recordings suggest that simple wearable devices could eventually reveal more about cognitive states. However, publicly available EEG data are difficult to combine. Different laboratories record different tasks, participants, and devices. Task-agnostic self-supervised learning can exploit such data, but representations learned only with EEG signals have not consistently produced feature representations that are directly effective for decoding the cognitive state. We therefore aimed to incorporate task information by embedding experimental instructions, stimuli and response demands in a common semantic space, and trained an EEG encoder to align signals from a single anterior--posterior differential channel with those task vectors. This framework supports zero-shot prediction without target-condition calibration and few-shot prediction using labeled samples. On a reserved ten-class evaluation, the highest observed zero-shot balanced accuracy was 30.13% (chance 10%). In a separate developmental few-shot experiment, balanced accuracy reached 34.47% using 16 labeled EEG examples per class from another participant, and 74.99% using examples from the test participant's own task recording. Our experiments suggest that training models on datasets with multiple tasks per participant appeared useful, whereas adding datasets containing only one or a few tasks sometimes reduced established performance despite broader task coverage. These exploratory results suggest that EEG datasets that repeat varied cognitive tasks and everyday activities within the same individuals across days, devices and independent studies would be particularly useful for training an EEG foundation model for predicting cognitive states.",
+      "doi": "10.48550/arxiv.2610.15104",
+      "pmid": null,
+      "openalex_id": "W7221793578",
+      "source_doi": null,
+      "source_relation": null,
+      "discovery_backend": "openalex",
+      "discovery_method": "accession_mention",
+      "matched_accession": "ds004043",
+      "confidence_scoring": {
+        "confidence_score": 0.5293663027882577,
+        "similarity_score": 0.4583258032798767,
+        "citation_text_length": 1637,
+        "dataset_text_length": 1380,
+        "scoring_method": "sentence_transformers",
+        "model_used": "Qwen/Qwen3-Embedding-0.6B"
+      }
+    },
+    {
+      "title": "EEGDash Corpus: A Training-Ready Public Corpus for EEG Foundation Models",
+      "author": "Kuber Shahi, Bruno Aristimunha, Arnaud Delorme",
+      "venue": "arXiv",
+      "year": 2026,
+      "url": "https://doi.org/10.48550/arxiv.2611.06356",
+      "cited_by": 0,
+      "abstract": "Electroencephalography (EEG) foundation models are pretrained on tens of thousands of hours. The largest clinical archives restrict redistribution, while public datasets use different formats and licences. Here, we rebuild the 77 redistributable datasets of the REVE pretraining corpus that reach its 200 Hz input (14,075 hours across 7,272 subjects) and release them as eegdash-corpus-v0, with raw-file access by name through EEGDash and a checksummed Zarr store on Hugging Face, converted with REVE's preprocessing recipe. Every dataset keeps its licence, and any subset of datasets can be selected by name. To test whether this public store pretrains REVE-Base, we train the model twice from scratch with REVE's trainer and score it on seven public OpenEEGBench tasks. First, under linear probing, the frozen encoder reaches 0.331 in chance-adjusted balanced accuracy, against 0.333 for the released model (untrained: 0.200), a difference smaller than the spread between our two pretraining seeds. Second, after fine-tuning, it reaches 0.273 against 0.325 published (0.301 in our rerun), and part of this gap comes from the scoring pipeline. A public, training-ready EEG corpus can therefore pretrain the frozen representations of a foundation model and provide a shared base that other groups can audit.",
+      "doi": "10.48550/arxiv.2611.06356",
+      "pmid": null,
+      "openalex_id": "W7225336390",
+      "source_doi": null,
+      "source_relation": null,
+      "discovery_backend": "openalex",
+      "discovery_method": "accession_mention",
+      "matched_accession": "ds004043",
+      "confidence_scoring": {
+        "confidence_score": 0.47385710611939436,
+        "similarity_score": 0.41026589274406433,
+        "citation_text_length": 1469,
+        "dataset_text_length": 1380,
+        "scoring_method": "sentence_transformers",
+        "model_used": "Qwen/Qwen3-Embedding-0.6B"
       }
     }
   ],
   "confidence_scoring": {
     "model_used": "Qwen/Qwen3-Embedding-0.6B",
-    "scoring_date": "2026-12-04T12:59:35.457321+00:00",
+    "scoring_date": "2026-12-06T11:23:46.657691+00:00",
     "dataset_text_length": 1380,
-    "num_citations_scored": 55,
+    "num_citations_scored": 57,
     "summary_stats": {
-      "mean_confidence": 0.5854306344850498,
-      "median_confidence": 0.5652960678935052,
-      "std_confidence": 0.10990399912736026,
+      "mean_confidence": 0.5824896193962349,
+      "median_confidence": 0.5650655114650727,
+      "std_confidence": 0.10917857031993171,
       "min_confidence": 0.40997738242149356,
       "max_confidence": 0.983446259200573,
       "high_confidence_count": 8,
-      "medium_confidence_count": 47,
+      "medium_confidence_count": 49,
       "low_confidence_count": 0
     }
   }

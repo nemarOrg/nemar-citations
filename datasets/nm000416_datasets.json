@@ -1,0 +1,83 @@
+{
+  "dataset_id": "nm000416",
+  "date_retrieved": "2026-12-06T11:08:28.819508+00:00",
+  "dataset_description": {
+    "Name": "Sumultaneous subthalamic local field potentials and MEG-derived cortical activity in Parkinson's patients ON and OFF dopaminergic medication",
+    "BIDSVersion": "1.10.0",
+    "DatasetType": "derivative",
+    "License": "CC-BY-4.0",
+    "Authors": [
+      "Vladimir Litvak",
+      "Ashwani Jha",
+      "Ashwini Oswal",
+      "Patricia Limousin",
+      "Tom Foltynie",
+      "Ludvic Zrinzo",
+      "Marwan Hariz",
+      "Peter Brown"
+    ],
+    "Funding": [
+      "Marie Curie Intra European fellowship MEIF-CT-2006 038858",
+      "Parkinson’s UK, training fellowship",
+      "Coleman-Cohen fellowship of the British Technion Society",
+      "UK Parkinson’s Appeal",
+      "Medical Research Council, the Rosetrees Trust and the NIHR Biomedical Research Centre, Oxford",
+      "Wellcome Trust"
+    ],
+    "HowToAcknowledge": "Cite Litvak V et al. (2011) Resting oscillatory cortico-subthalamic connectivity in patients with Parkinson's disease. Brain 134:359-374, doi:10.1093/brain/awq332; Litvak V et al. (2012) J Neurosci, doi:10.1523/JNEUROSCI.0767-12.2012; and the Figshare dataset doi:10.6084/m9.figshare.31254136.v1.",
+    "EthicsApprovals": [
+      "Approved by the joint ethics committee of the National Hospital for Neurology and Neurosurgery and the UCL Institute of Neurology (London, UK); patients gave written informed consent prior to the study onset. Source: Litvak et al. 2012, J Neurosci, doi:10.1523/JNEUROSCI.0767-12.2012 (Materials and Methods), one of the two acquisition references named by the Figshare record; this release is a subset of that cohort."
+    ],
+    "ReferencesAndLinks": [
+      "https://doi.org/10.1093/brain/awq332",
+      "https://doi.org/10.1523/JNEUROSCI.0767-12.2012",
+      "https://doi.org/10.1016/j.clinph.2016.01.015",
+      "https://doi.org/10.3389/fnhum.2016.00517",
+      "https://doi.org/10.1016/j.ebiom.2025.105988",
+      "https://doi.org/10.1002/mds.70076",
+      "https://doi.org/10.6084/m9.figshare.31254136.v1"
+    ],
+    "Keywords": [
+      "subthalamic nucleus",
+      "local field potential",
+      "MEG",
+      "deep brain stimulation",
+      "Parkinson's disease",
+      "levodopa",
+      "motor control"
+    ],
+    "SourceDatasets": [
+      {
+        "DOI": "10.6084/m9.figshare.31254136.v1",
+        "URL": "https://figshare.com/articles/dataset/31254136/1",
+        "Version": "Figshare version 1 (published 2026-02-06)"
+      }
+    ],
+    "GeneratedBy": [
+      {
+        "Name": "Authors' preprocessing",
+        "Description": "Acquisition and preprocessing as in Litvak et al. 2011 / 2012; released at 300 Hz in FieldTrip raw format; MEG reduced to beamformer virtual electrodes (SMA, left M1, right M1); bipolar STN LFPs."
+      },
+      {
+        "Name": "b3w11_convert_litvak.py",
+        "Description": "Repackaging only: each FieldTrip file -> BrainVision float32 with unchanged values; code in code/."
+      }
+    ],
+    "Version": "1.0.3",
+    "DatasetDOI": "10.82901/nemar.nm000416"
+  },
+  "readme_content": "[![DOI](https://img.shields.io/badge/DOI-10.82901%2Fnemar.nm000416-blue)](https://doi.org/10.82901/nemar.nm000416)\n\n# Sumultaneous subthalamic local field potentials and MEG-derived cortical activity in Parkinson's patients ON and OFF dopaminergic medication\n\nSimultaneous magnetoencephalography and subthalamic nucleus (STN) local field potential recordings from patients with\nParkinson's disease with externalised DBS leads, recorded after overnight withdrawal of dopaminergic medication\n(`ses-medoff`) and on their usual medication (`ses-medon`). This release is a subset of the original cohort\n(\"due to ethical restrictions on data sharing\", record).\n\nTHIS IS A DERIVATIVE DATASET. The signals were released by the authors at 300 Hz in FieldTrip raw format after\ntheir preprocessing: bipolar STN LFPs, bilateral first-dorsal-interosseous EMG, an event channel, and MEG\nrepresented only by beamformer virtual electrodes for SMA, left M1 and right M1 (stated MNI coordinates\nSMA [-2 -10 59], left M1 [-37 -25 62], right M1 [37 -25 62], affine-transformed to each patient's anatomy). The raw\nMEG and raw LFP are not part of the release.\n\n\n## Citation and contact\n\nVladimir Litvak, Ashwani Jha, Ashwini Oswal, Patricia Limousin, Tom Foltynie, Ludvic Zrinzo, Marwan Hariz, Peter Brown. \"Sumultaneous subthalamic local field potentials and MEG-derived cortical activity in Parkinson's patients ON and OFF dopaminergic medication\". https://doi.org/10.6084/m9.figshare.31254136.v1 (also at https://figshare.com/articles/dataset/31254136/1). This deposit is a signal-identical BIDS derivative conversion of that release.\n\n## Source\n- Figshare: Vladimir Litvak, Ashwani Jha, Ashwini Oswal, Patricia Limousin, Tom Foltynie, Ludvic Zrinzo, Marwan Hariz, Peter Brown. \"Sumultaneous subthalamic local field potentials and MEG-derived cortical activity in Parkinson's patients ON and OFF dopaminergic medication\". doi:10.6084/m9.figshare.31254136.v1 (Figshare v1, spelling as registered; CC BY 4.0).\n- Acquisition and preprocessing: Litvak et al., Brain 2011 (doi:10.1093/brain/awq332) and J Neurosci 2012\n  (doi:10.1523/JNEUROSCI.0767-12.2012). Further references in dataset_description.json.\n- All 8 Figshare v1 files matched the Figshare MD5 checksums during download. The 7 original patient `.zip` archives remain at `doi:10.6084/m9.figshare.31254136.v1` and are omitted from `sourcedata/figshare-31254136/` on public release; `subject_details.csv` is retained in `sourcedata/figshare-31254136/`.\n\n## Contents\n- 7 patients (`sub-<NN>` = patient number of the release), 131 recordings, 7.43 h at 300 Hz.\n- Tasks (record): `rest` (R); `simpleleft` / `simpleright` (SL/SR: simultaneous button press with digits 2-4);\n  `complexleft` / `complexright` (CL/CR: successive presses of digits 2, 4, 3). `run` = the block number in the\n  file name (task order within the session).\n- Channels: STN_R01, STN_R12, STN_R23, STN_L01, ... = bipolar pairs of adjacent DBS contacts (type DBS);\n  SMA / leftM1 / rightM1 = MEG virtual electrodes (type MISC; not intracranial); EMG_R / EMG_L (EMG);\n  `event` = analog event channel with button-press timing (TRIG). Values are the release values written as\n  float32 (max relative rounding error in code/conversion_report.json). The release does not state units, so\n  units are `n/a`.\n- No contact coordinates are released. `electrodes.tsv` lists contacts 0-3 of each lead with x, y, z = n/a and the\n  stated target (subthalamic nucleus).\n- `participants.tsv`: age, sex, disease duration, predominant symptoms, pre-operative motor UPDRS (OFF/ON) and\n  pre-operative medication from the authors' subject_details.csv.\n\n## Overlap check\nLitvak et al. 2011 recorded patients in London. NEMAR on004998 (OpenNeuro ds004998, Rassoulou et al. 2024, MEG + STN\nLFP) is a Duesseldorf cohort; none of its 22 participants matches the age/sex/disease-duration rows of subject_details.csv. No copy of this release was found on NEMAR, OpenNeuro, DANDI or EEGDash.\n\n## Privacy\nThe release holds patient numbers only; the participant table holds age, sex and clinical scores. The MAT-file\nheaders carry the authors' 2026 export date, not a recording date. No names or recording dates were found.\n\n## Ethics\nVerbatim from Litvak V et al. (2012) \"Movement-related changes in local and long-range synchronization in Parkinson's disease\nrevealed by simultaneous magnetoencephalography and intracranial recordings\", J Neurosci, doi:10.1523/JNEUROSCI.0767-12.2012\n(Europe PMC PMC3428626, Materials and Methods), one of the acquisition references named by the Figshare record:\n\n> \"Seventeen patients (age 55 ± 7 years, 6 female, 2 left-handed) participated in the study. [...] The study was approved by\n> the joint ethics committee of the National Hospital for Neurology and Neurosurgery and the UCL Institute of Neurology and the\n> patients gave written informed consent prior to the study onset.\"\n\nScope: the Figshare release holds 7 patients of that cohort (\"due to ethical restrictions on data sharing\", record).\n\n## Reading channels with units n/a in MNE-Python (added 17 Oct 2026)\n\nChannels whose unit is `n/a` (in channels.tsv and in the BrainVision headers) hold the source values unchanged; their physical unit is not stated by the source (see above). `mne_bids.read_raw_bids` / `mne.io.read_raw_brainvision` read them with scale 1, so MNE reports the stored numbers as volts (a value of 20 appears as 20 V, i.e. 2e7 µV). Treat these numbers as source units, not volts. Measured on 17 Oct 2026 (1 Hz high-pass, 60 s, 8 subjects): DBS robust SD 0.7-1.8 units, EMG ~1.5, MEG-derived MISC ~10^2.\n\n## Units of the STN LFP and EMG (evidence, Oct 2026)\nUnits stay `n/a`: the released FieldTrip structures hold only `label`, `trial` and `time` (no unit field) and the Figshare\nrecord does not state units. Evidence that the LFP values are probably microvolts, not a statement by the source: Litvak et al.\n(2012, J Neurosci, doi:10.1523/JNEUROSCI.0767-12.2012, Methods), one of the acquisition references of the record, write that\n\"trials with artifacts in the LFP data were excluded by thresholding the (nonstandardized) LFP at 20 μV\", and the bipolar STN\nchannels here have a robust SD of 0.7-1.8 units (see above), a typical µV range for bipolar STN LFP. Whether the released,\npreprocessed values (300 Hz) keep that scale, and the unit of the EMG channels, would need confirmation by the authors. If\nyou assume µV, multiply MNE's values (read as volts) by 1e-6.\n\n## Licence and ethics status (2026-12-04)\n\n- Licence recorded for this deposit: CC-BY-4.0 (matching the CC-BY-4.0 licence stated by Figshare 31254136 v1).\n- Ethics approvals recorded in dataset_description.json: Approved by the joint ethics committee of the National Hospital for Neurology and Neurosurgery and the UCL Institute of Neurology (London, UK); patients gave written informed consent prior to the study onset. Source: Litvak et al. 2012, J Neurosci, doi:10.1523/JNEUROSCI.0767-12.2012 (Materials and Methods), one of the two acquisition references named by the Figshare record; this release is a subset of that cohort..\n\n## At a glance\n\n- 7 participant(s); task(s): complexleft, complexright, rest, simpleleft, simpleright (conversion is signal-identical; details in Conversion below).\n\n## Conversion\n\nConverted to BIDS iEEG (`DatasetType`: `derivative`) using `b3w11_convert_litvak.py` from the authors' 300 Hz FieldTrip raw structures into BrainVision float32 without modifying signal values (bipolar STN LFPs, bilateral EMG, SMA/M1 beamformer virtual electrodes, and trigger channel).\n",
+  "github_info": {
+    "repository_url": "https://github.com/nemarDatasets/nm000416",
+    "exists": true,
+    "description": "Sumultaneous subthalamic local field potentials and MEG-derived cortical activity in Parkinson's patients ON and OFF dopaminergic medication",
+    "created_at": "2026-10-08T00:03:03+00:00",
+    "updated_at": "2026-12-04T06:14:47+00:00",
+    "default_branch": "main"
+  },
+  "retrieval_status": {
+    "dataset_description": "not_found",
+    "readme": "not_found",
+    "repository": "success"
+  }
+}

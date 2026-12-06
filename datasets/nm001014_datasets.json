@@ -1,0 +1,53 @@
+{
+  "dataset_id": "nm001014",
+  "date_retrieved": "2026-12-06T11:09:15.726180+00:00",
+  "dataset_description": {
+    "Name": "Data from: Multi-gesture drag-and-drop decoding in a 2D iBCI control task",
+    "BIDSVersion": "1.9.0",
+    "DatasetType": "raw",
+    "License": "CC0-1.0",
+    "Version": "1.0.2",
+    "Authors": [
+      "Jacob Gusman",
+      "Tommy Hosman",
+      "Rekha Crawford",
+      "Tyler Singer-Clark",
+      "Anastasia Kapitonava",
+      "Jessica Kelemen",
+      "Nick Hahn",
+      "Jaimie M. Henderson",
+      "Leigh Hochberg",
+      "John Simeral",
+      "Carlos Vargas-Irwin"
+    ],
+    "EthicsApprovals": [
+      "Permissions for this study were granted by the US Food and Drug Administration (FDA, Investigational Device Exemption #G090003) and the Institutional Review Boards (IRBs) of Massachusetts General Hospital (#2009P000505, initially approved 15 May, 2009, includes ceded review for Stanford University and Brown University) and Providence VA Medical Center (#2011-009, initially approved 9 March, 2011). This study was conducted in accordance with the Declaration of Helsinki. (europepmc:PMC11983719 (doi:10.1088/1741-2552/adb180))"
+    ],
+    "ReferencesAndLinks": [
+      "https://datadryad.org/dataset/doi:10.5061/dryad.98sf7m0v1",
+      "https://doi.org/10.1088/1741-2552/adb180"
+    ],
+    "SourceDatasets": [
+      {
+        "URL": "https://datadryad.org/dataset/doi:10.5061/dryad.98sf7m0v1",
+        "DOI": "10.5061/dryad.98sf7m0v1"
+      }
+    ],
+    "HowToAcknowledge": "Please cite the original data release and associated publication listed in SourceDatasets and ReferencesAndLinks.",
+    "DatasetDOI": "10.82901/nemar.nm001014"
+  },
+  "readme_content": "[![DOI](https://img.shields.io/badge/DOI-10.82901%2Fnemar.nm001014-blue)](https://doi.org/10.82901/nemar.nm001014)\n\n# Data from: Multi-gesture drag-and-drop decoding in a 2D iBCI control task\n\n## What this dataset is\n\nIntracortical brain-computer interface (iBCI) neural feature recordings from the left precentral gyrus of two BrainGate2 clinical trial participants (`sub-T5`, `sub-T11`) performing sustained hand-gesture attempts (1, 2, and 4 s durations; `task-gesturehero`) and a 2D multi-gesture drag-and-drop cursor control task (`task-draganddrop`), released on Dryad with Gusman et al. (2025, *Journal of Neural Engineering*, doi:10.1088/1741-2552/adb180).\n\nEach recording stores 1,344 continuous channels sampled at 50 Hz (20 ms bins), corresponding to 7 online neural features (`ncTX`, `spikePower`, `STFT 0-8`, `STFT 12-16`, `STFT 20-31`, `STFT 39-125`, `STFT 129-250`) computed across 192 Utah-array electrodes (`U001`-`U192`).\n\n## Source and license\n\n- Source record: https://datadryad.org/dataset/doi:10.5061/dryad.98sf7m0v1 (`doi:10.5061/dryad.98sf7m0v1`)\n- License on the source record: CC0-1.0\n- Primary publication: Gusman J, Hosman T, Crawford R, Singer-Clark T, Kapitonava A, Kelemen J, Hahn N, Henderson JM, Hochberg L, Simeral J, Vargas-Irwin C. *Multi-gesture drag-and-drop decoding in a 2D iBCI control task.* Journal of Neural Engineering (2025), https://doi.org/10.1088/1741-2552/adb180 (PMC11983719)\n\n## Contents\n\n- Participants: 2 (`sub-T5`, `sub-T11`).\n- Sessions and recordings: 5 continuous BrainVision recordings (`ieeg/`), totaling 4.530 h (1,411.92-4,393.54 s per recording):\n  - `sub-T11`: `ses-01` (`task-draganddrop`, 4,393.54 s; `task-gesturehero`, 3,330.86 s) and `ses-02` (`task-draganddrop`, 3,839.14 s; `task-gesturehero`, 3,332.10 s).\n  - `sub-T5`: `ses-01` (`task-gesturehero`, 1,411.92 s).\n- Sampling rate: 50 Hz (20 ms bins; `PowerLineFrequency` 60 Hz).\n- Channels: 1,344 channels per recording (6,720 total; typed `SEEG` in `*_channels.tsv`, `units` = `n/a`).\n- Events: 5 `*_events.tsv` files with trial onset, duration, and `trial_type` (`draganddrop` / `gesturehero`).\n\n## Conversion\n\nThe Dryad release's 20 ms binned online neural feature arrays were written unchanged to continuous BrainVision files (`.vhdr`/`.vmrk`/`.eeg`) at 50 Hz under `ieeg/`, with `SoftwareFilters.OnlineNeuralFeatures` documenting the seven feature bands and 20 ms bin width. Trial intervals were exported to `*_events.tsv`. Channels with held or clipped values are marked `status = bad` in `*_channels.tsv` with `status_description`.\n\n## Known limitations\n\n- Signal representation: signals are 20 ms binned online neural features (`ncTX`, spike-band power, and STFT bands) as provided in the Dryad release, not raw broadband voltage waveforms; physical units are not stated by the source (`n/a`).\n- Electrode coordinates (`*_electrodes.tsv` / `*_coordsystem.json`) and recording reference (`iEEGReference`) are not provided by the source (`n/a`).\n- No per-participant demographic columns are included in `participants.tsv` (participant descriptions are in the published article).\n\n## Ethics\n\n> Permissions for this study were granted by the US Food and Drug Administration (FDA, Investigational Device Exemption #G090003) and the Institutional Review Boards (IRBs) of Massachusetts General Hospital (#2009P000505, initially approved 15 May, 2009, includes ceded review for Stanford University and Brown University) and Providence VA Medical Center (#2011-009, initially approved 9 March, 2011). This study was conducted in accordance with the Declaration of Helsinki.\n\nSource: Gusman et al. (2025), *Journal of Neural Engineering*, https://doi.org/10.1088/1741-2552/adb180 (Europe PMC PMC11983719).\n\n## Citation and contact\n\nJacob Gusman, Tommy Hosman, Rekha Crawford, Tyler Singer-Clark, Anastasia Kapitonava, Jessica Kelemen, Nick Hahn, Jaimie M. Henderson, Leigh Hochberg, John Simeral, Carlos Vargas-Irwin. \"Data from: Multi-gesture drag-and-drop decoding in a 2D iBCI control task\". Dryad, https://datadryad.org/dataset/doi:10.5061/dryad.98sf7m0v1, and *Journal of Neural Engineering* (2025), https://doi.org/10.1088/1741-2552/adb180.\n\n## At a glance\n\n- 2 participant(s); 5 BrainVision recording(s); 1,344 feature channels at 50 Hz (20 ms bins); 4.530 h total; task(s): draganddrop, gesturehero (conversion is signal-identical; details in Conversion above).\n",
+  "github_info": {
+    "repository_url": "https://github.com/nemarDatasets/nm001014",
+    "exists": true,
+    "description": "Data from: Multi-gesture drag-and-drop decoding in a 2D iBCI control task",
+    "created_at": "2026-11-27T02:28:51+00:00",
+    "updated_at": "2026-12-02T16:08:28+00:00",
+    "default_branch": "main"
+  },
+  "retrieval_status": {
+    "dataset_description": "not_found",
+    "readme": "not_found",
+    "repository": "success"
+  }
+}
