@@ -1,0 +1,59 @@
+{
+  "dataset_id": "nm000577",
+  "date_retrieved": "2026-12-06T11:08:46.457487+00:00",
+  "dataset_description": {
+    "Name": "Differentiating filter-induced oscillations from physiological stimulation-evoked potentials in intracranial recordings",
+    "BIDSVersion": "1.10.0",
+    "DatasetType": "raw",
+    "Version": "1.0.4",
+    "License": "CC-BY-4.0",
+    "Authors": [
+      "Luka Zivkovic",
+      "Luka Milosevic"
+    ],
+    "HowToAcknowledge": "Cite Zivkovic, L. & Milosevic, L. Differentiating filter-induced oscillations from physiological stimulation-evoked potentials in intracranial recordings. Zenodo, https://doi.org/10.5281/zenodo.22805379",
+    "ReferencesAndLinks": [
+      "https://doi.org/10.5281/zenodo.22805379",
+      "https://doi.org/10.1016/j.neurom.2026.10.005"
+    ],
+    "Keywords": [
+      "deep brain stimulation",
+      "evoked potentials",
+      "globus pallidus internus",
+      "subthalamic nucleus",
+      "stimulation artifact",
+      "filtering"
+    ],
+    "SourceDatasets": [
+      {
+        "URL": "https://doi.org/10.5281/zenodo.22805379",
+        "DOI": "10.5281/zenodo.22805379",
+        "Version": "Zenodo record 22805379 (files as downloaded 2026-10, md5 verified)"
+      }
+    ],
+    "GeneratedBy": [
+      {
+        "Name": "c1014s7_conv_g13.py",
+        "Description": "Each release CSV (one 'Values' column at 10 kHz) written as one BrainVision float32 run, unscaled. Code in code/."
+      }
+    ],
+    "EthicsApprovals": [
+      "University Health Network Research Ethics Board; written informed consent from all participants (Zivkovic et al. 2026, Neuromodulation, doi:10.1016/j.neurom.2026.10.005)."
+    ],
+    "DatasetDOI": "10.82901/nemar.nm000577"
+  },
+  "readme_content": "[![DOI](https://img.shields.io/badge/DOI-10.82901%2Fnemar.nm000577-blue)](https://doi.org/10.82901/nemar.nm000577)\n\n# Differentiating filter-induced oscillations from physiological stimulation-evoked potentials in intracranial recordings\n\n18 patients, 26 recordings (0.45 h) at 10 kHz, one channel each, from the globus pallidus internus (`acq-gpi`,\npatients p11-p18), subthalamic nucleus (`acq-stn`, p1-p5) and a white-matter tract target (`acq-wmt`, p6-p10), released as single-column\nCSV files `<loc>/p<patient>_s<site>_<loc>.csv` (column `Values`, \"voltage readouts only\"; sampling rate 10 kHz per the Zenodo description).\nSubjects keep the release patient numbers (`sub-pNN`), the site number is the run.\n\nValues are written unscaled (unit V as released; the amplifier gain is not stated and readouts clip at +-5). Stimulation trains are visible as\nartifacts; the authors' detection code (figure*_analysis.py) is kept in `sourcedata/zenodo-22805379/`. Not in the release: electrode type and\ncoordinates, reference, filters, stimulation parameters per file, participant age/sex, line frequency.\n\n## Units correction (2026-10)\n\nThe STN channel was labelled `V` in channels.tsv (the release calls the column \"voltage readouts\"). Read as volts, the median channel standard deviation is about 0.6 V and the readouts clip at +-5. That is the input range of an acquisition device, not a tissue potential: subthalamic LFPs are in the microvolt range. The amplifier gain is not stated in the release, so the true scale cannot be derived. The channel is now labelled `n/a` in channels.tsv. The stored values are unchanged, and relative amplitudes within a recording are unaffected.\n\nThe release files state no unit: each CSV has the single column header `Values`, and no axis label, comment or string\nin the authors' scripts in `sourcedata/` gives an amplitude unit. \"unit V as released\" above means the stored numbers,\nnot a stated unit.\nAll 26 `.vhdr` headers were updated in version 1.0.1 to declare `n/a` (matching `channels.tsv` and `code/c1014s7_conv_g13.py`), so MNE reads the stored values with scale 1. Receipt: `code/receipts/2026-10-29_vhdr-units-na.md`.\n\n## Review notes (Oct 2026, fix-all follow-up)\n\n- BrainVision headers (Oct 2026): the 26 `.vhdr` headers still gave the converter's default unit (V / uV) after channels.tsv\n  `units` was set to n/a; their unit fields now repeat channels.tsv (26 channel lines set to n/a; data unchanged). The headers\n  are plain git text files (the deposited header, verified against its annex key, with only the unit fields changed).\n\n## Ethics\n\nUniversity Health Network Research Ethics Board; written informed consent from all participants (Zivkovic et al. 2026, Neuromodulation, doi:10.1016/j.neurom.2026.10.005).\n\n## Citation and contact\n\nLuka Zivkovic, Luka Milosevic. \"Differentiating filter-induced oscillations from physiological stimulation-evoked potentials in intracranial recordings\". Zenodo, https://doi.org/10.5281/zenodo.22805379 (CC-BY-4.0); related publication: https://doi.org/10.1016/j.neurom.2026.10.005. This deposit is a signal-identical BIDS conversion of that release.\n\n## Conversion\n\n- Converted from Zenodo record 22805379 (`sourcedata/zenodo-22805379/`) via `code/c1014s7_conv_g13.py`: each single-column CSV (`Values` at 10 kHz) is written unscaled as one BrainVision float32 iEEG run (`sub-pNN/ieeg/`), with channel units set to `n/a` in both `.vhdr` headers and `_channels.tsv`.\n\n## Licence and ethics status (2026-12-02)\n\n- Licence recorded for this deposit: CC-BY-4.0, matching Zenodo record 10.5281/zenodo.22805379 (CC-BY-4.0).\n- Ethics approvals recorded in dataset_description.json: University Health Network Research Ethics Board; written informed consent from all participants (Zivkovic et al. 2026, Neuromodulation, doi:10.1016/j.neurom.2026.10.005).\n\n## At a glance\n\n- 18 participant(s); 26 BrainVision iEEG recording(s); task(s): stim; sampling 10000 Hz (conversion is signal-identical; details in Conversion above).\n",
+  "github_info": {
+    "repository_url": "https://github.com/nemarDatasets/nm000577",
+    "exists": true,
+    "description": "Differentiating filter-induced oscillations from physiological stimulation-evoked potentials in intracranial recordings",
+    "created_at": "2026-10-22T12:20:26+00:00",
+    "updated_at": "2026-12-02T21:05:03+00:00",
+    "default_branch": "main"
+  },
+  "retrieval_status": {
+    "dataset_description": "not_found",
+    "readme": "not_found",
+    "repository": "success"
+  }
+}

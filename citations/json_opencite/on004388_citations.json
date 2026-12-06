@@ -1,7 +1,7 @@
 {
   "dataset_id": "on004388",
-  "num_citations": 0,
-  "date_last_updated": "2026-11-18T11:47:07.277576+00:00",
+  "num_citations": 4,
+  "date_last_updated": "2026-12-06T11:18:02.623345+00:00",
   "metadata": {
     "total_cumulative_citations": 0,
     "fetch_date": "2026-11-18T11:47:07.277576+00:00",
@@ -43,13 +43,131 @@
       {
         "funder_name": "n/a"
       }
-    ]
+    ],
+    "searched_accessions": [
+      "on004388",
+      "ds004388"
+    ],
+    "num_accession_mentions": 4,
+    "num_dataset_citations": 4,
+    "num_datapaper_citations": 0
   },
-  "citation_details": [],
+  "citation_details": [
+    {
+      "title": "Somatosensory high frequency oscillations across the human central nervous system",
+      "author": "Emma Bailey, Birgit Nierula, Tilman Stephani, Gunnar Waterstraat, Gabriel Curio, Vadim V. Nikulin, Falk Eippert",
+      "venue": "bioRxiv (Cold Spring Harbor Laboratory)",
+      "year": 2024,
+      "url": "https://doi.org/10.1101/2024.11.16.622608",
+      "cited_by": 2,
+      "abstract": "Information transmission in the central nervous system (CNS) relies on the propagation of action potentials (neuronal spikes), traditionally thought to be inaccessible with electroencephalography (EEG). Converging evidence from human and animal recordings however demonstrates that high frequency oscillations (HFOs) in EEG recordings represent neuronal population spiking, complementing standard low-frequency EEG recordings in cortex. Here, we developed an approach to simultaneously record HFOs to somatosensory stimulation across the entire human CNS noninvasively: from spinal over subcortical to cortical stages. Our approach provides a detailed temporal and spectral characterization of HFOs at each CNS level, delineating how they evolve across the somatosensory processing hierarchy. Critically, we show that low and high frequency electrophysiological responses represent at least partly independent processing channels across the CNS. We thus demonstrate the feasibility of studying the full spectrum of neuronal information processing across the CNS, offering a multi-level window into human neurophysiology in health and disease.",
+      "doi": "10.1101/2024.11.16.622608",
+      "pmid": null,
+      "openalex_id": "W4404449445",
+      "source_doi": null,
+      "source_relation": null,
+      "discovery_backend": "openalex",
+      "discovery_method": "accession_mention",
+      "matched_accession": "ds004388",
+      "confidence_scoring": {
+        "confidence_score": 0.5817060542106629,
+        "similarity_score": 0.5036416053771973,
+        "citation_text_length": 1412,
+        "dataset_text_length": 2177,
+        "scoring_method": "sentence_transformers",
+        "model_used": "Qwen/Qwen3-Embedding-0.6B"
+      }
+    },
+    {
+      "title": "Evaluating cardiac noise correction approaches for non-invasive electrophysiology of the human spinal cord",
+      "author": "Emma Bailey, Birgit Nierula, Tilman Stephani, Burkhard Maeß, Vadim V. Nikulin, Falk Eippert",
+      "venue": "Imaging Neuroscience",
+      "year": 2025,
+      "url": "https://doi.org/10.1162/imag.a.938",
+      "cited_by": 4,
+      "abstract": "The spinal cord is an important component of the central nervous system for the processing of sensorimotor information transmitted between the body and the brain. Electrospinography (ESG) is the most accessible non-invasive technique for recording spinal signals in humans, but the detrimental impact of physiological noise (mostly of cardiac nature) has prevented widespread adoption. Here, we aim to address this issue by examining various denoising algorithms for cardiac artefact reduction-including approaches based on principal component analysis (PCA), independent component analysis (ICA), signal space projection (SSP), canonical correlation analysis (CCA), and denoising separation of sources (DSS). We observed that in situations where large number of spinal electrodes are used, ICA and SSP offer the best results in terms of balancing the removal of noise and preserving neural information of interest. In cases where only a small number of electrodes are available, an approach based on PCA is deemed helpful. Finally, we also approached this issue from a signal-enhancement perspective by applying CCA and DSS directly to signals of interest, namely spinal somatosensory evoked potentials (SEPs, especially the N13 and N22 components in the cervical and lumbar spinal cord, respectively). We observed that in cases where extensive electrode arrays are used in the context of task-based designs, CCA reveals clear evoked spinal potentials even with single-trial resolution. Taken together, there are several appropriate algorithms for physiological noise removal and/or signal enhancement in ESG, rendering this an accessible and easy-to-use technique for non-invasive assessments of human spinal cord function.",
+      "doi": "10.1162/imag.a.938",
+      "pmid": "41143076",
+      "openalex_id": "W4414643454",
+      "source_doi": null,
+      "source_relation": null,
+      "discovery_backend": "openalex",
+      "discovery_method": "accession_mention",
+      "matched_accession": "ds004388",
+      "confidence_scoring": {
+        "confidence_score": 0.6342923337221147,
+        "similarity_score": 0.5491708517074585,
+        "citation_text_length": 1756,
+        "dataset_text_length": 2177,
+        "scoring_method": "sentence_transformers",
+        "model_used": "Qwen/Qwen3-Embedding-0.6B"
+      }
+    },
+    {
+      "title": "The Inescapable Pareto Deadlock: An Exhaustive Evaluation of Additive and Multiplicative Linear Operations for Cardiac Artifact Removal in Spinal Electrophysiology",
+      "author": "Baole Zeng",
+      "venue": "Zenodo (CERN European Organization for Nuclear Research)",
+      "year": 2026,
+      "url": "https://doi.org/10.5281/zenodo.23852432",
+      "cited_by": 0,
+      "abstract": "Background: Cardiac artifacts severely contaminate spinal cord electrophysiology (ESG), masking subtle stimulus-locked neural responses. In our previous study, we demonstrated that traditional evaluation metrics are misleading and that four basic linear methods face a fundamental Pareto deadlock. However, it remains unknown whether expanding the search space across all possible cascaded combinations and hybrid mathematical operations could break this limit. Objective: To conduct a definitive, exhaustive evaluation of the linear space using a physiologically constrained Pseudo-Ground Truth (Pseudo-GT), thereby defining the mathematical boundary before transitioning to non-linear models. Methods: ESG data from subject sub-001 (median-nerve stimulation) were analyzed. We exhaustively evaluated 60 subtraction cascades (lengths 2-4 of SSP, ATS, PCA, CCA) and 810 hybrid cascades (lengths 2-3, incorporating division and multiplication operations), i.e. 870 configurations in total. Each cascade was calibrated via an Oracle search to find the optimal transformation weight (w). The performance was strictly evaluated using a dual-objective metric: Pearson Correlation on contaminated trials (CC_contaminated) for artifact removal, and Structural Similarity on clean trials (SSIM_clean) for morphological fidelity. Results: For pure additive operations, an irreconcilable Pareto deadlock was observed. The maximum artifact removal (CC_contaminated = 0.326) severely degraded clean trial fidelity (SSIM_clean = 0.18). Expanding to hybrid operations revealed a deceptive phenomenon: while they artificially inflated the Pearson correlation (CC_contaminated reached 0.44), they catastrophically destroyed the signal morphology (SSIM_clean plummeted to 0.13). The localized amplification caused by division's mathematical singularity fundamentally distorts the physiological waveform envelope. Conclusion: The linear space—encompassing additive, multiplicative, and divisive operations—is fundamentally incapable of breaking the Pareto deadlock due to the spatio-temporal collinearity of ECG and SEPs. Morphological fidelity is mathematically locked against artifact suppression. These definitive findings mandate a paradigm shift to non-linear generative models for true neural reconstruction. Keywords: spinal cord electrophysiology (ESG); cardiac artifact removal; pseudo-ground truth; Pareto frontier; structural similarity index (SSIM); linear cascade",
+      "doi": "10.5281/zenodo.23852432",
+      "pmid": null,
+      "openalex_id": "W7225061168",
+      "source_doi": null,
+      "source_relation": null,
+      "discovery_backend": "openalex",
+      "discovery_method": "accession_mention",
+      "matched_accession": "ds004388",
+      "confidence_scoring": {
+        "confidence_score": 0.4791839303076268,
+        "similarity_score": 0.41487786173820496,
+        "citation_text_length": 1768,
+        "dataset_text_length": 2177,
+        "scoring_method": "sentence_transformers",
+        "model_used": "Qwen/Qwen3-Embedding-0.6B"
+      }
+    },
+    {
+      "title": "Non-invasive electrophysiology across the human central nervous system",
+      "author": "Emma Bailey",
+      "venue": "Qucosa (Saxon State and University Library Dresden)",
+      "year": 2026,
+      "url": "https://openalex.org/W7160674920",
+      "cited_by": 0,
+      "abstract": "The spinal cord, despite its central role in sensory and motor integration, remains under investigated compared to the brain. This thesis first addresses key obstacles to non‑invasive electrophysiological recordings from the human spinal cord by developing optimal strategies for removing large cardiac artefacts in electrospinography (ESG) data, markedly enhancing signal quality. Using these refined methods, electroencephalography (EEG) was then combined with simultaneous ESG as a tool to probe entire human central nervous system (CNS) function, investigating both evoked and intrinsic neural activity. Together, these studies strengthen the usability of ESG, reveal novel features of CNS dynamics, and underscore the potential of spinal cord electrophysiology in both basic and clinical research.",
+      "doi": null,
+      "pmid": null,
+      "openalex_id": "W7160674920",
+      "source_doi": null,
+      "source_relation": null,
+      "discovery_backend": "openalex",
+      "discovery_method": "accession_mention",
+      "matched_accession": "ds004388",
+      "confidence_scoring": {
+        "confidence_score": 0.722196223139763,
+        "similarity_score": 0.625278115272522,
+        "citation_text_length": 973,
+        "dataset_text_length": 2177,
+        "scoring_method": "sentence_transformers",
+        "model_used": "Qwen/Qwen3-Embedding-0.6B"
+      }
+    }
+  ],
   "confidence_scoring": {
     "model_used": "Qwen/Qwen3-Embedding-0.6B",
-    "scoring_date": "2026-11-18T12:31:01.785665+00:00",
+    "scoring_date": "2026-12-06T11:24:51.233273+00:00",
     "dataset_text_length": 2177,
-    "num_citations_scored": 0
+    "num_citations_scored": 4,
+    "summary_stats": {
+      "mean_confidence": 0.6043446353450419,
+      "median_confidence": 0.6079991939663888,
+      "std_confidence": 0.08798234030909508,
+      "min_confidence": 0.4791839303076268,
+      "max_confidence": 0.722196223139763,
+      "high_confidence_count": 1,
+      "medium_confidence_count": 3,
+      "low_confidence_count": 0
+    }
   }
 }

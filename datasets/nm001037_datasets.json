@@ -1,0 +1,54 @@
+{
+  "dataset_id": "nm001037",
+  "date_retrieved": "2026-12-06T11:09:33.953913+00:00",
+  "dataset_description": {
+    "Name": "Linking Electrical Stimulation of Human Primary Visual Cortex, Size of Affected Cortical Area, Neuronal Responses, and Subjective Experience",
+    "BIDSVersion": "1.10.0",
+    "DatasetType": "derivative",
+    "License": "CC-BY-4.0",
+    "Authors": [
+      "Jonathan Winawer",
+      "Josef Parvizi"
+    ],
+    "HowToAcknowledge": "Cite Winawer J, Parvizi J (2016). Linking Electrical Stimulation of Human Primary Visual Cortex, Size of Affected Cortical Area, Neuronal Responses, and Subjective Experience. Neuron 92(6):1213-1219, doi:10.1016/j.neuron.2016.11.008.",
+    "ReferencesAndLinks": [
+      "https://doi.org/10.1016/j.neuron.2016.11.008",
+      "https://osf.io/pz42u/"
+    ],
+    "Version": "1.0.0",
+    "EthicsApprovals": [
+      "Patients signed informed consent for participation in our study, which was approved by the Stanford University Institutional Review Board."
+    ],
+    "SourceDatasets": [
+      {
+        "URL": "https://osf.io/pz42u/",
+        "DOI": "doi:10.17605/osf.io/pz42u"
+      }
+    ],
+    "GeneratedBy": [
+      {
+        "Name": "Source authors' preprocessing (Winawer & Parvizi, Neuron 2016)",
+        "Description": "Signals recorded with a 128-channel Tucker Davis Technologies system; off-line re-referenced to the common average, excluding channels with large artifacts or epileptic activity; cut into epochs and released as prfDataEpoched_site*.mat."
+      },
+      {
+        "Name": "nemar-digestion-framework",
+        "Description": "Conversion of the source files to BrainVision (IEEE float32) with BIDS sidecars; no filtering, re-referencing or resampling was applied in this step."
+      }
+    ],
+    "DatasetDOI": "10.82901/nemar.nm001037"
+  },
+  "readme_content": "[![DOI](https://img.shields.io/badge/DOI-10.82901%2Fnemar.nm001037-blue)](https://doi.org/10.82901/nemar.nm001037)\n\n# Linking Electrical Stimulation of Human Primary Visual Cortex, Size of Affected Cortical Area, Neuronal Responses, and Subjective Experience\n\n## What this dataset is\n\nElectrocorticography from visual-cortex electrodes of four patients during visual field (pRF) mapping, released with Winawer & Parvizi, Neuron 2016. One channel per stimulated/recorded site. This is derived data: the source provides common-average re-referenced, epoched signals (`prfDataEpoched_site*.mat`), and each file here stores the epochs of one run back to back (`RecordingType` is `epoched`).\n\n## Source and license\n\n- Source record: https://osf.io/pz42u/ (doi:10.17605/osf.io/pz42u)\n- License on the source record: CC-BY 4.0 (OSF API)\n- Paper: https://doi.org/10.1016/j.neuron.2016.11.008\n\n## Conversion for NEMAR\n\nThe epochs in the source matrices were written to BrainVision in their stored order; nothing was filtered or resampled. Electrode positions are taken from the source `ele_xyz.mat` files.\n\n## Known limitations\n\n- Not continuous data: consecutive epochs are not contiguous in time and epoch boundaries are discontinuities.\n- The conversion read no amplitude unit from the source files; values are written as stored and labelled uV.\n- No participant demographics are provided by the source.\n\n## Ethics\n\n> Patients signed informed consent for participation in our study, which was approved by the Stanford University Institutional Review Board.\n\nSource of this statement: Winawer & Parvizi 2016, doi:10.1016/j.neuron.2016.11.008 (PMC5182175), checked verbatim on 2026-11-28.\n\n## How to cite\n\nCite the OSF record (doi:10.17605/osf.io/pz42u) and Winawer & Parvizi, Neuron 2016, doi:10.1016/j.neuron.2016.11.008.\n",
+  "github_info": {
+    "repository_url": "https://github.com/nemarDatasets/nm001037",
+    "exists": true,
+    "description": "Linking Electrical Stimulation of Human Primary Visual Cortex, Size of Affected Cortical Area, Neuronal Responses, and Subjective Experience",
+    "created_at": "2026-11-27T05:13:16+00:00",
+    "updated_at": "2026-11-30T04:55:53+00:00",
+    "default_branch": "main"
+  },
+  "retrieval_status": {
+    "dataset_description": "not_found",
+    "readme": "not_found",
+    "repository": "success"
+  }
+}

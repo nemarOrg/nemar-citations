@@ -1,0 +1,54 @@
+{
+  "dataset_id": "nm001043",
+  "date_retrieved": "2026-12-06T11:09:37.647649+00:00",
+  "dataset_description": {
+    "Name": "High-frequency visual stimulation can increase medial temporal lobe ripple oscillation density",
+    "BIDSVersion": "1.9.0",
+    "DatasetType": "derivative",
+    "Authors": [
+      "Julian Keil"
+    ],
+    "License": "CC-BY-4.0",
+    "ReferencesAndLinks": [
+      "https://doi.org/10.1038/s43856-026-01846-6",
+      "https://doi.org/10.17605/OSF.IO/YCK7T",
+      "https://osf.io/yck7t/"
+    ],
+    "EthicsApprovals": [
+      "The experiment was conducted in accordance with the 2008 Declaration of Helsinki and was approved by the ethics committee of the University of Potsdam (Application 43/2023) and Ärztekammer Westfalen-Lippe (Application 2024-024-f-S)."
+    ],
+    "Version": "1.0.0",
+    "SourceDatasets": [
+      {
+        "URL": "https://osf.io/yck7t/",
+        "DOI": "doi:10.17605/osf.io/yck7t"
+      }
+    ],
+    "HowToAcknowledge": "Please cite the original data release and associated publication listed in SourceDatasets and ReferencesAndLinks.",
+    "GeneratedBy": [
+      {
+        "Name": "Source authors' preprocessing (Keil et al., Communications Medicine 2026)",
+        "Description": "Preprocessed with the MATLAB toolbox FieldTrip, including downsampling and bipolar referencing between neighbouring electrodes; bipolar channels within or close to the hippocampus were selected; the released *_SWRs_ECoG_*.mat files hold short data segments around detected sharp-wave ripples."
+      },
+      {
+        "Name": "nemar-digestion-framework",
+        "Description": "Conversion of the source files to BrainVision (IEEE float32) with BIDS sidecars; no filtering, re-referencing or resampling was applied in this step."
+      }
+    ],
+    "DatasetDOI": "10.82901/nemar.nm001043"
+  },
+  "readme_content": "[![DOI](https://img.shields.io/badge/DOI-10.82901%2Fnemar.nm001043-blue)](https://doi.org/10.82901/nemar.nm001043)\n\n# High-frequency visual stimulation can increase medial temporal lobe ripple oscillation density\n\n## What this dataset is\n\nDerived data from eight epilepsy patients with depth (sEEG) or foramen ovale electrodes in or near the hippocampus, recorded during high-frequency visual stimulation (Keil et al., Communications Medicine 2026). The source release contains, per participant, short segments of one preprocessed bipolar channel around each detected sharp-wave ripple (`*_SWRs_ECoG_*.mat`), plus ripple and peak tables. Each file here stores the segments of one condition back to back (`RecordingType` is `epoched`). It is not a continuous recording.\n\n## Source and license\n\n- Source record: https://osf.io/yck7t/ (doi:10.17605/osf.io/yck7t)\n- License on the source record: CC-BY 4.0 (OSF API)\n- Paper: https://doi.org/10.1038/s43856-026-01846-6\n\n## Conversion for NEMAR\n\nSegments were written to BrainVision in their stored order. Participant table (sex, age range, implantation type, hemisphere, target area, centre) is transcribed from the paper's participant table.\n\n## Known limitations\n\n- Amplitude unit: the source files do not state a unit. Values of two orders of magnitude were found across centres; files whose median s.d. was below 1e-3 were assumed to be in volts and multiplied by 1e6, the others were taken as microvolts. This scaling is an inference from the amplitudes, not a statement of the source.\n- Segments are discontinuous; segment boundaries are in events.tsv.\n- Electrode coordinates are not provided by the source (`n/a`).\n\n## Ethics\n\n> The experiment was conducted in accordance with the 2008 Declaration of Helsinki and was approved by the ethics committee of the University of Potsdam (Application 43/2023) and Ärztekammer Westfalen-Lippe (Application 2024-024-f-S).\n\nSource of this statement: Keil et al. 2026, doi:10.1038/s43856-026-01846-6 (Europe PMC PMC13458760), checked verbatim on 2026-11-28.\n\n## How to cite\n\nCite the OSF record (doi:10.17605/osf.io/yck7t) and Keil et al., Communications Medicine 2026, doi:10.1038/s43856-026-01846-6.\n",
+  "github_info": {
+    "repository_url": "https://github.com/nemarDatasets/nm001043",
+    "exists": true,
+    "description": "High-frequency visual stimulation can increase medial temporal lobe ripple oscillation density",
+    "created_at": "2026-11-27T07:15:04+00:00",
+    "updated_at": "2026-11-30T06:56:54+00:00",
+    "default_branch": "main"
+  },
+  "retrieval_status": {
+    "dataset_description": "not_found",
+    "readme": "not_found",
+    "repository": "success"
+  }
+}

@@ -1,0 +1,50 @@
+{
+  "dataset_id": "nm001015",
+  "date_retrieved": "2026-12-06T11:09:19.318050+00:00",
+  "dataset_description": {
+    "Name": "Data from: Fine-grained neural coding of bodies and body parts in human visual cortex",
+    "BIDSVersion": "1.9.0",
+    "DatasetType": "raw",
+    "License": "CC0-1.0",
+    "Version": "1.0.0",
+    "Authors": [
+      "Peter Janssen"
+    ],
+    "EthicsApprovals": [
+      "We obtained ethical approval (study number s53126) for conducting microelectrode recordings using the Utah array in patients with epilepsy. The study protocol (s53126) was approved by the local ethical committee (Ethische Commissie Onderzoek UZ/KU Leuven). The study was carried out in accordance with the principles of the Declaration of Helsinki, the principles of good clinical practice, and all applicable regulatory requirements set by the Federal Agency for Medicines and Health Products (FAGG). Written informed consent was obtained from the patients on the evening prior to their surgery."
+    ],
+    "ReferencesAndLinks": [
+      "https://datadryad.org/dataset/doi:10.5061/dryad.2v6wwpzz0",
+      "https://doi.org/10.1073/pnas.2408871121",
+      "https://doi.org/10.1101/2024.02.09.579107"
+    ],
+    "SourceDatasets": [
+      {
+        "URL": "https://datadryad.org/dataset/doi:10.5061/dryad.2v6wwpzz0",
+        "DOI": "doi:10.5061/dryad.2v6wwpzz0"
+      }
+    ],
+    "HowToAcknowledge": "Please cite the original data release and associated publication listed in SourceDatasets and ReferencesAndLinks.",
+    "GeneratedBy": [
+      {
+        "Name": "nemar-digestion-framework (re-conversion 2026-11-28)",
+        "Description": "The lfpA field of each source trial was written epoch by epoch to BrainVision (IEEE float32), values as stored; no filtering, re-referencing or resampling."
+      }
+    ],
+    "DatasetDOI": "10.82901/nemar.nm001015"
+  },
+  "readme_content": "[![DOI](https://img.shields.io/badge/DOI-10.82901%2Fnemar.nm001015-blue)](https://doi.org/10.82901/nemar.nm001015)\n\n# Data from: Fine-grained neural coding of bodies and body parts in human visual cortex\n\n## What this dataset is\n\nLocal field potentials from 96-channel Utah arrays implanted in or near the extrastriate body area of two epilepsy surgery patients, recorded with a Blackrock Neuroport system while they viewed images of bodies, body parts and control stimuli (Dryad release for the PNAS 2024 paper cited below). The source release is trial-cut: each pickle file is a list of trials, and each trial holds 801 LFP samples at 1000 Hz per electrode together with spike times. This dataset holds the LFP only, as epochs stored back to back (`RecordingType` is `epoched`, `EpochLength` 0.801 s); every epoch starts with a BrainVision `New Segment` marker. It is not a continuous recording.\n\nTasks are the source experiment folders (`abstractbodies`, `bodyparts`, `categorbodies`, `ebalocalizer`, `rotationtolerance`); `acq-silhouettes` are the source `Session_Silhouettes_*` files; runs follow the source parts (P1, P2).\n\n## Source and license\n\n- Source record: https://datadryad.org/dataset/doi:10.5061/dryad.2v6wwpzz0 (doi:10.5061/dryad.2v6wwpzz0)\n- License on the source record: CC0 1.0\n- Paper: https://doi.org/10.1073/pnas.2408871121 (preprint https://doi.org/10.1101/2024.02.09.579107)\n\n## Conversion for NEMAR\n\nEach source trial's `lfpA` arrays were written unchanged, one epoch after another. `events.tsv` gives, per epoch, the stimulus name (`current_stimul_name`), the source session-clock times (`start`, `photoEvents`) and the response field (`answer`).\n\n## Known limitations\n\n- Amplitude unit: the source does not state one. Values are written as stored and `units` is `n/a` (typical channel s.d. is 60-170 in stored units).\n- Position of the stimulus inside an epoch: in some source files the trial `start`/`stop` span equals the stored LFP length (801 ms), and there the stimulus onset is marked (301 ms into the epoch). In the other files the span is 900 ms for 801 stored samples, so the stimulus position cannot be derived from the source fields and only the epoch start is marked (`onset_marks` column).\n- Source entries `elec97`-`elec99` are not described by the source README (which describes 96 electrodes); they are kept and typed MISC.\n- The two `BodyParts/*/Session1_SUA.pkl` source files (single-unit files) also carry an LFP field (651 and 701 samples per trial, with a 900 ms `start`/`stop` span). Their timing cannot be reconciled with the other files and they are not included here.\n- Spike times (`muaA` and single units) are not included.\n- Electrode coordinates, reference and filter settings are not provided by the source (`n/a`). No participant demographics are provided.\n\n## Ethics\n\n> We obtained ethical approval (study number s53126) for conducting microelectrode recordings using the Utah array in patients with epilepsy. The study protocol (s53126) was approved by the local ethical committee (Ethische Commissie Onderzoek UZ/KU Leuven). The study was carried out in accordance with the principles of the Declaration of Helsinki, the principles of good clinical practice, and all applicable regulatory requirements set by the Federal Agency for Medicines and Health Products (FAGG). Written informed consent was obtained from the patients on the evening prior to their surgery.\n\nSource of this statement: Garcia Ramirez et al., PNAS 2024, doi:10.1073/pnas.2408871121 (Europe PMC PMC11665852, section 'Study approval'), checked verbatim on 2026-11-28.\n\n## How to cite\n\nCite the Dryad record (doi:10.5061/dryad.2v6wwpzz0) and the PNAS paper, doi:10.1073/pnas.2408871121.\n",
+  "github_info": {
+    "repository_url": "https://github.com/nemarDatasets/nm001015",
+    "exists": true,
+    "description": "Data from: Fine-grained neural coding of bodies and body parts in human visual cortex",
+    "created_at": "2026-11-27T02:30:59+00:00",
+    "updated_at": "2026-11-30T14:32:30+00:00",
+    "default_branch": "main"
+  },
+  "retrieval_status": {
+    "dataset_description": "not_found",
+    "readme": "not_found",
+    "repository": "success"
+  }
+}

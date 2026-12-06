@@ -1,7 +1,7 @@
 {
   "dataset_id": "on002725",
-  "num_citations": 82,
-  "date_last_updated": "2026-12-04T11:53:07.029943+00:00",
+  "num_citations": 86,
+  "date_last_updated": "2026-12-06T11:16:34.142003+00:00",
   "metadata": {
     "total_cumulative_citations": 2205,
     "fetch_date": "2026-12-04T11:53:07.029943+00:00",
@@ -53,7 +53,14 @@
       "simultaneous EEG-fMRI"
     ],
     "methods_description": "Simultaneous EEG and fMRI were recorded from 21 healthy adult participants in 2016 while they listened to affective music stimuli. Participants self-reported their felt affective states as they listened.",
-    "funding": []
+    "funding": [],
+    "searched_accessions": [
+      "on002725",
+      "ds002725"
+    ],
+    "num_accession_mentions": 4,
+    "num_dataset_citations": 5,
+    "num_datapaper_citations": 81
   },
   "citation_details": [
     {
@@ -294,7 +301,9 @@
       "openalex_id": "W3034275316",
       "source_doi": "10.1038/s41598-019-45105-2",
       "source_relation": "IsDescribedBy",
-      "discovery_backend": "opencite"
+      "discovery_backend": "opencite",
+      "mentions_accession": true,
+      "matched_accession": "ds002725"
     },
     {
       "title": "On joy and sorrow: Neuroimaging meta-analyses of music-induced emotion",
@@ -1285,6 +1294,74 @@
       "source_doi": "10.1038/s41598-019-45105-2",
       "source_relation": "IsDescribedBy",
       "discovery_backend": "opencite"
+    },
+    {
+      "title": "Dataset Collections: Challenges of Large-Scale Data Aggregation in 3D Medical Image Datasets",
+      "author": "Yannick Kirchhoff, Saikat Roy, Elisa Stegmeier, Hamideh Haghiri, Constantin Ulrich, Maximilian Rouven Rokuss, Tassilo Wald, Karol Gotkowski, Benjamin Hamm, Raphael Stock, Nico Disch, Michael Baumgartner, Dimitrios Bounias, Anand Deshpande, Stefan Dinkelacker, Stefan Dvoretskii, Katharina Eckstein, Selen Erkan, Jessica Kächele, Kim-Celine Kahl, Balint Kovacs, Lucas Kulla, Moritz Langenberg, Philipp Schader, Stephen Schaumann, Dasha Trofimova, Shuhan Xiao, Sebastian Ziegler, David Zimmerer, Marco Nolden, Fabian Isensee, Klaus Hermann Maier-Hein, Ralf Omar Floca",
+      "venue": "arXiv",
+      "year": 2026,
+      "url": "https://doi.org/10.48550/arxiv.2611.10144",
+      "cited_by": 0,
+      "abstract": "The development of deep learning-based medical AI depends on high-quality annotated data. Yet, dataset creation remains constrained by the need for expert radiologist annotations, limiting curated datasets to relatively small cohorts. To overcome this limitation, recent efforts increasingly aggregate disparate public datasets into large-scale dataset collections. However, combining datasets at scale often obscures data provenance, introducing substantial risks of reuse propagation, unintended leakage, bias amplification and distorted data distributions. In this work, we study these problems on a massive collection of 565k 3D radiological images across 1034 public datasets and provide practical resources to address them. Firstly, we formalize dataset collections as a distinct paradigm in medical image analysis and characterize their structural challenges, including reuse propagation, duplication, and provenance fragmentation. Secondly, we perform a large-scale empirical study of duplication on this collection and demonstrate extensive exact and near-duplicate reuse across public datasets via perceptual hashing and manual tracing, identifying a lower bound of 118k duplicate pairs. We make the perceptual hashes publicly accessible for comparison through our website, providing researchers with a standardized reference for identifying potential overlaps and shared provenance. Thirdly, since hashing alone cannot detect all duplicates, we introduce MAP (Metadata for Aggregation and Provenance), a lightweight, portable metadata profile for documenting provenance, known overlaps, and deduplication decisions in dataset collections. Our contributions help dataset collections shift from coarse aggregations to reliable and provenance-aware data scaling mechanisms in medical image analysis. A web tool supporting our work is available at https://mic-dct.dkfz.de/.",
+      "doi": "10.48550/arxiv.2611.10144",
+      "pmid": null,
+      "openalex_id": "W7225761229",
+      "source_doi": null,
+      "source_relation": null,
+      "discovery_backend": "openalex",
+      "discovery_method": "accession_mention",
+      "matched_accession": "ds002725"
+    },
+    {
+      "title": "Musical Intelligence Reproduction Archive — Results Layer (1,097 verdicts, engine-free)",
+      "author": "Amaç Erdem",
+      "venue": "Zenodo (CERN European Organization for Nuclear Research)",
+      "year": 2026,
+      "url": "https://doi.org/10.5281/zenodo.19744623",
+      "cited_by": 0,
+      "abstract": "This release supersedes the prior narrow Cycle 17 ds003720 artifact (v1.0.0)with the comprehensive Musical Intelligence (MI) Reproduction Archive. The archive reproduces 1,097 pass/fail verdicts (180 claim-style CSV records+ 917 pytest sub-tests) covering every numerical claim in the MusicalIntelligence paper. Reproduction runs without access to the MI engine sourcecode and without raw audio (reviewer cache-mode), completing in ~55 minuteson a MacBook Air M2 8 GB. Coverage spans the full MI three-layer architecture: • R³ perceptual front-end (01.1): 531 pytest tests; 13-corpus consonance battery; zero-calibration audit on 16,248 engine constants. • T³ temporal layer (02.1): 207 pytest tests on the 32-horizon, 24-morph demand-driven temporal grammar. • C³ cognitive core (03.1–03.7): 89 mechanisms × 131 beliefs F1–F8; ECE = 0.084 belief calibration; Cheung 2019 reward replication (β = −0.158, ΔAIC = −33.5, held-out r = +0.615); ChillsDB, TenseMusic, PMEmo, Eerola GEMS behavioural benchmarks. • C³ biological substrate (04.1–04.2): 132/132 neurochemistry accumulation + 11/11 pharmacological cross-validations (Putkinen 2025 μ-opioid PET 7/7, Salimpoor 2011 caudate-leads-NAcc 52/56 at +0.9 s); RAM topology (28/31 ≤10 mm hub-coordinate match, both nulls p<0.0001). • fMRI brain grounding (05.1–05.7): Mendelssohn Op.54 single-subject pilot; mech×region encoding on ds002725 (16/22 BH-FDR pass); voxelwise routing ablation on ds003720 (MI 4/4 vs MI-naive 1/4 vs Random 0/4 vs MERT 4/4 vs CLAP 2/4; CKA 0.994/0.414/0.125); cross-paradigm fingerprint ρ = +0.998. • Portfolio falsifiability (06.1, 06.3): five pre-committed Table 5 cells all PASS; from-scratch AI baseline ablation 4/4 MI WINS (Marjieh Study 1A harmonic: baseline anti-predicts consonance ρ = −0.71 vs MI stumpf_fusion +0.81). Frozen engine pin (bit-identical to paper-time freeze): • Commit: 318eb2f529d7103e8b7d80b01228357fdc4e0217 • Aggregate SHA-256: 482ade45c50f5d3bf5c90c122e495b2c3230e6e6edc6542f72f22e3b5da37f88 (Re-verifiable via the canonical find+shasum command documented in README.) Engine IP note: The MI engine source code remains under SRC9 Sonic IntelligenceLLC copyright and is NOT included in this deposit. The reproduction archive isan artefact-only release — all numerical results are reproducible from thedeposited cache substrate, datasets, and verification scripts without engineaccess. Research-use source access available upon email request toamace@bu.edu. Heavy artefacts vendored separately on Zenodo: • 138 GB MI engine pre-compute (per-frame .npz feature caches) • ~3 GB Gen-2 behavioural dataset metadata • 702 MB ds002725 mech×region BOLD intermediatesThe ~185 MB cache substrate (_unit_test_oracles) needed for reviewer-modeR³/T³ pytest is included here. Runtime: ~55 min on MacBook Air M2 8 GB cache-mode (~1 h 45 min live-enginemode). Bundle integrity: 1,097 verdicts re-verifiable via verify_full_ledger.py. Source code repository: https://github.com/amacerdem/Musical_Intelligence_Results Update (2026-05-31) — Note on bundled upstream datasets. This archive includes copies of several upstream research datasets under Musical_Intelligence_Results/datasets/ and one file under engine_outputs/consonance/ — namely PMEmo, ChillsDB, TenseMusic, DEAM, Emotify, Eerola film soundtracks, Marjieh 2024, Harrison 2024 (carillon), and Bowling 2018 — bundled for reviewer reproducibility convenience. Each bundled dataset remains the intellectual property of its original authors and is included under its own original license. See DATASETS_LICENSE.md in the archive root for attribution and authoritative-source URLs. The PolyForm Noncommercial 1.0.0 license of this archive applies only to MI-authored content and does not override or extend to any bundled upstream dataset. For commercial use of either MI content or any upstream dataset, contact the respective copyright holders. If you are an upstream author and prefer your dataset to be removed from a future version of this deposit, please email amace@bu.edu — removal will be prompt and acknowledged.",
+      "doi": "10.5281/zenodo.19744623",
+      "pmid": null,
+      "openalex_id": "W7155541057",
+      "source_doi": null,
+      "source_relation": null,
+      "discovery_backend": "openalex",
+      "discovery_method": "accession_mention",
+      "matched_accession": "ds002725"
+    },
+    {
+      "title": "MI Engine Outputs — Neuroimaging cache (ds002725, ds003720, ds004007, ds006583)",
+      "author": "Amaç Erdem",
+      "venue": "Zenodo (CERN European Organization for Nuclear Research)",
+      "year": 2026,
+      "url": "https://doi.org/10.5281/zenodo.20476218",
+      "cited_by": 0,
+      "abstract": "Heavy per-frame engine output cache for the Musical Intelligence (MI) Reproduction Archive. This deposit complements the main MI Reproduction Archive v2.0.0 (DOI: 10.5281/zenodo.20457643). It contains the per-frame .npz files required to reproduce the 05.3 ds002725 single-subject + 05.5 ds003720 voxelwise + 05.6 cross-dataset pytest phases in cache-mode (no engine source, no audio WAVs required). To use: Download and extract the main archive (DOI 10.5281/zenodo.20457643). Download this .tar file and extract into Musical_Intelligence_Results/engine_outputs/neuroimaging/. Run pytest under the relevant validation phase directory. Content: Per-frame .npz feature caches for 4 OpenNeuro fMRI datasets used in MI's mech×region grounding phases. Subdirs: ds002725/ (6.0 GB), ds003720/ (6.8 GB), ds003720_raw_gtzan/ (84 MB), ds004007/ (1.6 GB), ds006583/ (461 MB), ds006583_behav/ (462 MB). File: mi-engine-outputs-neuroimaging.tar — MD5: 7945f92848a6ff65fae1bf6cf6212130 Format: uncompressed tar (payload .npz is already zlib-compressed numpy zip; outer gzip would add wall-clock with ~0% size reduction). Engine version: SHA 318eb2f5 (FROZEN). Bit-identical reproduction guaranteed when paired with the engine at this commit. License: PolyForm Noncommercial 1.0.0 (matches the main archive). Engine source remains proprietary to SRC9 Sonic Intelligence LLC and is not included in this deposit.",
+      "doi": "10.5281/zenodo.20476218",
+      "pmid": null,
+      "openalex_id": "W7163030970",
+      "source_doi": null,
+      "source_relation": null,
+      "discovery_backend": "openalex",
+      "discovery_method": "accession_mention",
+      "matched_accession": "ds002725"
+    },
+    {
+      "title": "Do inter-trial phase-coherence peaks in open EEG/MEG data cluster at powers of the golden ratio? Protocol and known limitations of the Leckey Substrate Scaling Protocol (LSSP), version 1.1",
+      "author": "Gary Leckey",
+      "venue": "Zenodo (CERN European Organization for Nuclear Research)",
+      "year": 2026,
+      "url": "https://doi.org/10.5281/zenodo.21530643",
+      "cited_by": 0,
+      "abstract": "This is version 1.1 of the LSSP protocol (previous version: 10.5281/zenodo.21530644). It is an ordinary preprint, not a registered report, and has not been peer reviewed. It restates the v1.0 analysis plan and sets out the known defects openly: the Null A permutation gives R_A ≡ 1 by construction; Null B is deterministic; the claim of power above 0.90 has no supporting calculation; and the dataset panel contains inconsistencies. None of these defects is fixed in this version. No confirmatory results are reported. Language editing used Aureon OS, an AI system built by the author, which routes to a mix of third-party large language models (including Anthropic Claude, OpenAI GPT, xAI Grok, Google Gemini and open models such as Llama via Ollama), because of the author's dyslexia; all ideas, analysis, data and references are the author's and were checked by him.",
+      "doi": "10.5281/zenodo.21530643",
+      "pmid": null,
+      "openalex_id": "W7170358043",
+      "source_doi": null,
+      "source_relation": null,
+      "discovery_backend": "openalex",
+      "discovery_method": "accession_mention",
+      "matched_accession": "ds002725"
     }
   ]
 }
